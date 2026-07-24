@@ -3,8 +3,6 @@ const { requiredXP } = require("./levelSystem");
 async function addXP(user, amount) {
     user.xp += amount;
 
-    console.log("XP Before Save:", user.xp);
-
     let leveledUp = false;
 
     while (user.xp >= requiredXP(user.level)) {
@@ -15,7 +13,6 @@ async function addXP(user, amount) {
 
     await user.save();
 
-    console.log("XP Saved:", user.xp);
 
     return {
         leveledUp,

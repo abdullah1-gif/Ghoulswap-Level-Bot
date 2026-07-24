@@ -11,6 +11,7 @@ const rankCommand = require("./commands/rank");
 const dailyCommand = require("./commands/daily");
 const missionsCommand = require("./commands/missions");
 const messageXP = require("./events/messageXP");
+const addXPCommand = require("./commands/addxp");
 
 const bot = new Telegraf(process.env.BOT_TOKEN);
 
@@ -32,6 +33,8 @@ bot.command("rank", rankCommand);
 bot.command("daily", dailyCommand);
 
 bot.command("missions", missionsCommand);
+
+bot.command("addxp", addXPCommand);
 
 messageXP(bot);
 
