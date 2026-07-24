@@ -12,6 +12,10 @@ const dailyCommand = require("./commands/daily");
 const missionsCommand = require("./commands/missions");
 const messageXP = require("./events/messageXP");
 const addXPCommand = require("./commands/addxp");
+const removeXPCommand = require("./commands/removexp");
+const setXPCommand = require("./commands/setxp");
+const setLevelCommand = require("./commands/setlevel");
+const resetXPCommand = require("./commands/resetxp");
 
 const bot = new Telegraf(process.env.BOT_TOKEN);
 
@@ -35,6 +39,14 @@ bot.command("daily", dailyCommand);
 bot.command("missions", missionsCommand);
 
 bot.command("addxp", addXPCommand);
+
+bot.command("removexp", removeXPCommand);
+
+bot.command("setxp", setXPCommand);
+
+bot.command("setlevel", setLevelCommand);
+
+bot.command("resetxp", resetXPCommand);
 
 messageXP(bot);
 

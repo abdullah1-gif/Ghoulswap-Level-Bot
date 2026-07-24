@@ -1,67 +1,90 @@
-const User = require("../models/User");
 const addXP = require("../utils/addXP");
 const checkAdmin = require("../utils/isAdmin");
+const findUser = require("../utils/findUser");
 
 module.exports = async (ctx) => {
     try {
+
         const isAdmin = await checkAdmin(ctx);
 
         if (!isAdmin) {
             return ctx.reply("❌ Only group admins can use this command.");
         }
 
+        const args = ctx.message.text.trim().split(/\s+/);
+
+        let xp;
+
         // ===== Reply Method =====
         if (ctx.message.reply_to_message) {
 
-            const targetId = ctx.message.reply_to_message.from.id;
-
-            const args = ctx.message.text.split(" ");
-
-            if (args.length != 2) {
+            if (args.length !== 2) {
                 return ctx.reply(
-                    "Usage:\nReply to a user's message and type:\n/addxp 100"
+`Usage:
+
+Reply Method:
+Reply to a user's message:
+/addxp 100
+
+Username Method:
+/addxp @username 100`
                 );
             }
 
-            const xp = Number(args[1]);
+            xp = Number(args[1]);
 
-if (isNaN(xp)) {
-    return ctx.reply("❌ Invalid XP amount.");
-}
+        } else {
 
-const user = await User.findOne({
-    telegramId: targetId,
-});
+            // ===== Username Method =====
+            if (args.length !== 3) {
+                return ctx.reply(
+`Usage:
 
-if (!user) {
-    return ctx.reply("❌ User not registered.");
-}
+Reply Method:
+Reply to a user's message:
+/addxp 100
 
-const result = await addXP(user, xp);
+Username Method:
+/addxp @username 100`
+                );
+            }
 
-let message = `✅ XP Added
+            xp = Number(args[2]);
+        }
+
+        if (isNaN(xp) || xp <= 0) {
+            return ctx.reply("❌ Invalid XP amount.");
+        }
+
+        const user = await findUser(ctx);
+
+        if (!user) {
+            return ctx.reply("❌ User not found.");
+        }
+
+        const result = await addXP(user, xp);
+
+        let message = `✅ XP Added
 
 👤 ${user.firstName}
 
 ➕ +${xp} XP
 
-⭐️ Level ${result.level}`;
+⭐️ Level ${result.level}
 
-if (result.leveledUp) {
-    message += `
+⚡ XP: ${result.xp}
+
+🏆 Total XP: ${result.totalXP}`;
+
+        if (result.leveledUp) {
+            message += `
 
 🎉 Congratulations!
 
 ${user.firstName} reached Level ${result.level}!`;
-}
-
-return ctx.reply(message);
         }
 
-        // Username support next step
-        return ctx.reply(
-            "❌ Reply to a user's message and use:\n\n/addxp 100"
-        );
+        return ctx.reply(message);
 
     } catch (err) {
         console.log(err);
