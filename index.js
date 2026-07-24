@@ -16,6 +16,7 @@ const removeXPCommand = require("./commands/removexp");
 const setXPCommand = require("./commands/setxp");
 const setLevelCommand = require("./commands/setlevel");
 const resetXPCommand = require("./commands/resetxp");
+const achievementsCommand = require("./commands/achievements");
 
 const bot = new Telegraf(process.env.BOT_TOKEN);
 
@@ -47,6 +48,8 @@ bot.command("setxp", setXPCommand);
 bot.command("setlevel", setLevelCommand);
 
 bot.command("resetxp", resetXPCommand);
+
+bot.command("achievements", achievementsCommand);
 
 messageXP(bot);
 

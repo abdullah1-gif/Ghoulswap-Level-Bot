@@ -52,7 +52,10 @@ dailyMissionClaimed: {
     type: Boolean,
     default: false,
 },
-
+achievements: {
+    type: [String],
+    default: [],
+},
 });
 
 module.exports = mongoose.model("User", userSchema);

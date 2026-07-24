@@ -1,5 +1,6 @@
 const User = require("../models/User");
 const addXP = require("../utils/addXP");
+const checkAchievements = require("../utils/checkAchievements");
 
 module.exports = (bot) => {
     bot.on("text", async (ctx) => {
@@ -25,6 +26,7 @@ module.exports = (bot) => {
         user.messages++;
 
         const result = await addXP(user, 10);
+        await checkAchievements(ctx, user);
 
         if (
             user.dailyMessages >= 20 &&
