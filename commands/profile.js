@@ -42,6 +42,8 @@ const progress =
 
 📊 ${progress} ${percent}%
 
+🔥 Daily Streak: ${user.dailyStreak} Day(s)
+
 📅 Joined:
 ${user.joinedAt.toDateString()}`
     );

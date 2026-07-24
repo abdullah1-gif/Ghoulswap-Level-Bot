@@ -1,5 +1,6 @@
 const User = require("../models/User");
 const addXP = require("../utils/addXP");
+const checkDailyStreak = require("../utils/checkDailyStreak");
 
 module.exports = async (ctx) => {
     try {
@@ -41,31 +42,34 @@ ${hours}h ${minutes}m`
             }
         }
 
-        // Save daily claim time
-        user.lastDaily = now;
-
         // Add XP using utility
+        checkDailyStreak(user);
+
         const result = await addXP(user, 50);
 
-        if (result.leveledUp) {
-            return ctx.reply(
+       if (result.leveledUp) {
+    return ctx.reply(
 `🎉 Daily Reward Claimed!
 
-+50 XP
+⭐ +50 XP
+
+🔥 Current Streak: ${user.dailyStreak} Day(s)
 
 🎊 Congratulations!
 
 You reached Level ${result.level}!`
-            );
-        }
+    );
+}
 
-        return ctx.reply(
-`🎁 Daily Reward
+     return ctx.reply(
+`🎁 Daily Reward Claimed!
 
-+50 XP added!
+⭐ +50 XP
+
+🔥 Current Streak: ${user.dailyStreak} Day(s)
 
 Come back tomorrow 🚀`
-        );
+);
 
     } catch (err) {
         console.log(err);

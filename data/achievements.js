@@ -29,4 +29,16 @@ module.exports = [
         check: (user) => user.level >= 10,
         reward: 250,
     },
+{
+    id: "streak_7",
+    name: "🔥 7-Day Streak",
+    check: (user) => user.dailyStreak >= 7,
+    reward: 150,
+},
+{
+    id: "streak_30",
+    name: "🔥 30-Day Streak",
+    check: (user) => user.dailyStreak >= 30,
+    reward: 500,
+},
 ];
