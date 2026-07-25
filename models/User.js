@@ -60,6 +60,29 @@ dailyStreak: {
     type: Number,
     default: 0,
 },
+weeklyMessages: {
+    type: Number,
+    default: 0,
+},
+
+weeklyMissionClaimed: {
+    type: Boolean,
+    default: false,
+},
+
+lastWeeklyReset: {
+    type: Date,
+    default: Date.now,
+},
+warnings: {
+    type: Number,
+    default: 0,
+},
+
+lastWarning: {
+    type: Date,
+    default: null,
+},
 });
 
 module.exports = mongoose.model("User", userSchema);

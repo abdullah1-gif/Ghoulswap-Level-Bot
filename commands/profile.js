@@ -1,13 +1,14 @@
 const User = require("../models/User");
 
 const { requiredXP } = require("../utils/levelSystem");
+const getRole = require("../utils/getRole");
 
 module.exports = async (ctx) => {
   try {
     const user = await User.findOne({
       telegramId: ctx.from.id,
     });
-
+const role = getRole(user.level);
     if (!user) {
       return ctx.reply("❌ Use /start first.");
     }
@@ -36,6 +37,8 @@ const progress =
 ━━━━━━━━━━━━━━
 
 👤 ${user.firstName}
+
+👑 Role: ${role}
 
 ⭐ Level: ${user.level}
 ⚡ XP: ${user.xp}/${requiredXP(user.level)}
