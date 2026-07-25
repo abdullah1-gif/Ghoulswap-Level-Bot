@@ -1,6 +1,7 @@
 const User = require("../models/User");
 const addWarning = require("../utils/addWarning");
 const isAdminUser = require("../utils/isAdminUser");
+const sendLog = require("../utils/sendLog");
 
 module.exports = async (ctx, next) => {
 
@@ -54,6 +55,7 @@ module.exports = async (ctx, next) => {
 
     const warnings = await addWarning(user);
 
+    // Warning Message
     await ctx.reply(
 `🚫 Media Removed
 
@@ -66,6 +68,32 @@ Current Warnings:
 ${warnings}/3`
     );
 
+    // Log Media Delete
+    await sendLog(
+        ctx,
+`📋 Moderation Log
+
+━━━━━━━━━━━━━━
+
+🖼 Action:
+Media Removed
+
+👤 User:
+${user.firstName}
+
+🆔 User ID:
+${user.telegramId}
+
+💬 Group:
+${ctx.chat.title}
+
+⚠️ Warnings:
+${warnings}/3
+
+━━━━━━━━━━━━━━`
+    );
+
+    // Auto Mute
     if (warnings >= 3) {
 
         try {
@@ -89,11 +117,40 @@ Reason:
 Reached 3 warnings.`
             );
 
+            // Log Mute
+            await sendLog(
+                ctx,
+`📋 Moderation Log
+
+━━━━━━━━━━━━━━
+
+🔇 Action:
+User Muted
+
+👤 User:
+${user.firstName}
+
+🆔 User ID:
+${user.telegramId}
+
+💬 Group:
+${ctx.chat.title}
+
+Reason:
+Reached 3 Warnings
+
+⏱ Duration:
+10 Minutes
+
+━━━━━━━━━━━━━━`
+            );
+
         } catch (err) {
 
             console.log("Mute Error:", err);
 
         }
+
     }
 
 };

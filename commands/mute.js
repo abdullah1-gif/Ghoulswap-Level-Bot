@@ -1,5 +1,6 @@
 const checkAdmin = require("../utils/isAdmin");
 const findUser = require("../utils/findUser");
+const sendLog = require("../utils/sendLog");
 
 module.exports = async (ctx) => {
 
@@ -73,13 +74,42 @@ Username Method:
             }
         );
 
-        return ctx.reply(
+        // Success Message
+        await ctx.reply(
 `🔇 User Muted
 
 👤 ${user.firstName}
 
 Duration:
 ${minutes} minute(s)`
+        );
+
+        // Log
+        await sendLog(
+            ctx,
+`📋 Moderation Log
+
+━━━━━━━━━━━━━━
+
+🔇 Action:
+User Muted
+
+👮 Moderator:
+${ctx.from.first_name}
+
+👤 User:
+${user.firstName}
+
+🆔 User ID:
+${user.telegramId}
+
+💬 Group:
+${ctx.chat.title}
+
+⏱ Duration:
+${minutes} minute(s)
+
+━━━━━━━━━━━━━━`
         );
 
     } catch (err) {
@@ -90,4 +120,5 @@ ${minutes} minute(s)`
             "❌ Failed to mute user."
         );
     }
+
 };

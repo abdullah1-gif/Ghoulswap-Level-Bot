@@ -1,5 +1,6 @@
 const checkAdmin = require("../utils/isAdmin");
 const findUser = require("../utils/findUser");
+const sendLog = require("../utils/sendLog");
 
 module.exports = async (ctx) => {
 
@@ -34,12 +35,41 @@ Username Method:
             user.telegramId
         );
 
-        return ctx.reply(
+        // Success Message
+        await ctx.reply(
 `🚫 User Banned
 
 👤 ${user.firstName}
 
 The user has been permanently banned from the group.`
+        );
+
+        // Log
+        await sendLog(
+            ctx,
+`📋 Moderation Log
+
+━━━━━━━━━━━━━━
+
+🚫 Action:
+User Banned
+
+👮 Moderator:
+${ctx.from.first_name}
+
+👤 User:
+${user.firstName}
+
+🆔 User ID:
+${user.telegramId}
+
+💬 Group:
+${ctx.chat.title}
+
+Duration:
+Permanent
+
+━━━━━━━━━━━━━━`
         );
 
     } catch (err) {

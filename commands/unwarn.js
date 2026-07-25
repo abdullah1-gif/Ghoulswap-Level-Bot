@@ -1,5 +1,6 @@
 const checkAdmin = require("../utils/isAdmin");
 const findUser = require("../utils/findUser");
+const sendLog = require("../utils/sendLog");
 
 module.exports = async (ctx) => {
 
@@ -39,13 +40,42 @@ Username Method:
 
         await user.save();
 
-        return ctx.reply(
+        // Success Message
+        await ctx.reply(
 `✅ Warning Removed
 
 👤 ${user.firstName}
 
 Current Warnings:
 ${user.warnings}/3`
+        );
+
+        // Log
+        await sendLog(
+            ctx,
+`📋 Moderation Log
+
+━━━━━━━━━━━━━━
+
+✅ Action:
+Warning Removed
+
+👮 Moderator:
+${ctx.from.first_name}
+
+👤 User:
+${user.firstName}
+
+🆔 User ID:
+${user.telegramId}
+
+💬 Group:
+${ctx.chat.title}
+
+⚠️ Current Warnings:
+${user.warnings}/3
+
+━━━━━━━━━━━━━━`
         );
 
     } catch (err) {

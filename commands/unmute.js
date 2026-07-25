@@ -1,5 +1,6 @@
 const checkAdmin = require("../utils/isAdmin");
 const findUser = require("../utils/findUser");
+const sendLog = require("../utils/sendLog");
 
 module.exports = async (ctx) => {
 
@@ -51,12 +52,38 @@ Username Method:
             }
         );
 
-        return ctx.reply(
+        // Success Message
+        await ctx.reply(
 `🔊 User Unmuted
 
 👤 ${user.firstName}
 
 The user can now send messages again.`
+        );
+
+        // Log
+        await sendLog(
+            ctx,
+`📋 Moderation Log
+
+━━━━━━━━━━━━━━
+
+🔊 Action:
+User Unmuted
+
+👮 Moderator:
+${ctx.from.first_name}
+
+👤 User:
+${user.firstName}
+
+🆔 User ID:
+${user.telegramId}
+
+💬 Group:
+${ctx.chat.title}
+
+━━━━━━━━━━━━━━`
         );
 
     } catch (err) {
@@ -67,4 +94,5 @@ The user can now send messages again.`
             "❌ Failed to unmute user."
         );
     }
+
 };

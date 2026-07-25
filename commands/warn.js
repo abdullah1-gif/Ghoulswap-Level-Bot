@@ -1,6 +1,7 @@
 const checkAdmin = require("../utils/isAdmin");
 const findUser = require("../utils/findUser");
 const addWarning = require("../utils/addWarning");
+const sendLog = require("../utils/sendLog");
 
 module.exports = async (ctx) => {
 
@@ -32,6 +33,7 @@ Username Method:
 
         const warnings = await addWarning(user);
 
+        // Warning Message
         await ctx.reply(
 `⚠️ Warning Issued
 
@@ -44,6 +46,35 @@ Current Warnings:
 ${warnings}/3`
         );
 
+        // Log Warning
+        await sendLog(
+            ctx,
+`📋 Moderation Log
+
+━━━━━━━━━━━━━━
+
+⚠️ Action:
+Manual Warning
+
+👮 Moderator:
+${ctx.from.first_name}
+
+👤 User:
+${user.firstName}
+
+🆔 User ID:
+${user.telegramId}
+
+💬 Group:
+${ctx.chat.title}
+
+⚠️ Warnings:
+${warnings}/3
+
+━━━━━━━━━━━━━━`
+        );
+
+        // Auto Mute
         if (warnings >= 3) {
 
             try {
@@ -65,6 +96,37 @@ ${warnings}/3`
 
 Reason:
 Reached 3 warnings.`
+                );
+
+                // Log Mute
+                await sendLog(
+                    ctx,
+`📋 Moderation Log
+
+━━━━━━━━━━━━━━
+
+🔇 Action:
+User Muted
+
+👮 Moderator:
+${ctx.from.first_name}
+
+👤 User:
+${user.firstName}
+
+🆔 User ID:
+${user.telegramId}
+
+💬 Group:
+${ctx.chat.title}
+
+Reason:
+Reached 3 Warnings
+
+⏱ Duration:
+10 Minutes
+
+━━━━━━━━━━━━━━`
                 );
 
             } catch (err) {

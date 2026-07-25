@@ -1,6 +1,7 @@
 const User = require("../models/User");
 const addWarning = require("../utils/addWarning");
 const isAdminUser = require("../utils/isAdminUser");
+const sendLog = require("../utils/sendLog");
 
 const linkRegex =
     /(https?:\/\/|www\.|t\.me\/|telegram\.me\/)/i;
@@ -61,6 +62,38 @@ Current Warnings:
 ${warnings}/3`
     );
 
+    // =========================
+    // Send Log
+    // =========================
+
+    await sendLog(
+        ctx,
+`📋 Moderation Log
+
+━━━━━━━━━━━━━━
+
+🚫 Action:
+Link Deleted
+
+👤 User:
+${user.firstName}
+
+🆔 User ID:
+${user.telegramId}
+
+💬 Group:
+${ctx.chat.title}
+
+⚠️ Warnings:
+${warnings}/3
+
+━━━━━━━━━━━━━━`
+    );
+
+    // =========================
+    // Auto Mute
+    // =========================
+
     if (warnings >= 3) {
 
         try {
@@ -72,8 +105,7 @@ ${warnings}/3`
                     permissions: {
                         can_send_messages: false,
                     },
-                    until_date:
-                        Math.floor(Date.now() / 1000) + (10 * 60),
+                    until_date: Math.floor(Date.now() / 1000) + (10 * 60),
                 }
             );
 
@@ -84,11 +116,39 @@ Reason:
 Reached 3 warnings.`
             );
 
+            await sendLog(
+                ctx,
+`📋 Moderation Log
+
+━━━━━━━━━━━━━━
+
+🔇 Action:
+User Muted
+
+👤 User:
+${user.firstName}
+
+🆔 User ID:
+${user.telegramId}
+
+💬 Group:
+${ctx.chat.title}
+
+⏱ Duration:
+10 Minutes
+
+Reason:
+Reached 3 Warnings
+
+━━━━━━━━━━━━━━`
+            );
+
         } catch (err) {
 
             console.log("Mute Error:", err);
 
         }
+
     }
 
 };

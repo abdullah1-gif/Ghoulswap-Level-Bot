@@ -1,5 +1,6 @@
 const checkAdmin = require("../utils/isAdmin");
 const findUser = require("../utils/findUser");
+const sendLog = require("../utils/sendLog");
 
 module.exports = async (ctx) => {
 
@@ -39,12 +40,38 @@ Username Method:
             user.telegramId
         );
 
-        return ctx.reply(
+        // Success Message
+        await ctx.reply(
 `👢 User Kicked
 
 👤 ${user.firstName}
 
 The user has been removed from the group.`
+        );
+
+        // Log
+        await sendLog(
+            ctx,
+`📋 Moderation Log
+
+━━━━━━━━━━━━━━
+
+👢 Action:
+User Kicked
+
+👮 Moderator:
+${ctx.from.first_name}
+
+👤 User:
+${user.firstName}
+
+🆔 User ID:
+${user.telegramId}
+
+💬 Group:
+${ctx.chat.title}
+
+━━━━━━━━━━━━━━`
         );
 
     } catch (err) {

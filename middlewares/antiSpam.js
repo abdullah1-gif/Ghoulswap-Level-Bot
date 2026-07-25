@@ -1,6 +1,7 @@
 const User = require("../models/User");
 const addWarning = require("../utils/addWarning");
 const isAdminUser = require("../utils/isAdminUser");
+const sendLog = require("../utils/sendLog");
 
 const spamTracker = new Map();
 
@@ -55,6 +56,7 @@ module.exports = async (ctx, next) => {
 
         const warnings = await addWarning(user);
 
+        // Warning Message
         await ctx.reply(
 `⚠️ Warning Issued
 
@@ -67,23 +69,89 @@ Current Warnings:
 ${warnings}/3`
         );
 
+        // Log Warning
+        await sendLog(
+            ctx,
+`📋 Moderation Log
+
+━━━━━━━━━━━━━━
+
+⚠️ Action:
+Spam Warning
+
+👤 User:
+${user.firstName}
+
+🆔 User ID:
+${user.telegramId}
+
+💬 Group:
+${ctx.chat.title}
+
+⚠️ Warnings:
+${warnings}/3
+
+━━━━━━━━━━━━━━`
+        );
+
+        // Auto Mute
         if (warnings >= 3) {
 
-            await ctx.telegram.restrictChatMember(
-                ctx.chat.id,
-                user.telegramId,
-                {
-                    permissions: {
-                        can_send_messages: false,
-                    },
-                    until_date:
-                        Math.floor(Date.now()/1000) + (10 * 60),
-                }
-            );
+            try {
 
-            await ctx.reply(
-`🔇 ${user.firstName} has been muted for 10 minutes.`
-            );
+                await ctx.telegram.restrictChatMember(
+                    ctx.chat.id,
+                    user.telegramId,
+                    {
+                        permissions: {
+                            can_send_messages: false,
+                        },
+                        until_date:
+                            Math.floor(Date.now() / 1000) + (10 * 60),
+                    }
+                );
+
+                await ctx.reply(
+`🔇 ${user.firstName} has been muted for 10 minutes.
+
+Reason:
+Spam (3 Warnings)`
+                );
+
+                // Log Mute
+                await sendLog(
+                    ctx,
+`📋 Moderation Log
+
+━━━━━━━━━━━━━━
+
+🔇 Action:
+User Muted
+
+👤 User:
+${user.firstName}
+
+🆔 User ID:
+${user.telegramId}
+
+💬 Group:
+${ctx.chat.title}
+
+Reason:
+Spam (3 Warnings)
+
+⏱ Duration:
+10 Minutes
+
+━━━━━━━━━━━━━━`
+                );
+
+            } catch (err) {
+
+                console.log("Mute Error:", err);
+
+            }
+
         }
 
         return;

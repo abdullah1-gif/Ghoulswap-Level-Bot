@@ -28,16 +28,17 @@ const banCommand = require("./commands/ban");
 const unbanCommand = require("./commands/unban");
 const warnCommand = require("./commands/warn");
 const unwarnCommand = require("./commands/unwarn");
-const antiForward = require("./events/antiForward");
 const antiSpam = require("./middlewares/antiSpam");
 const antiLink = require("./middlewares/antiLink");
 const antiMedia = require("./middlewares/antiMedia");
+const antiForward = require("./middlewares/antiForward");
 
 const bot = new Telegraf(process.env.BOT_TOKEN);
 
 bot.use(antiSpam);
 bot.use(antiLink);
 bot.use(antiMedia);
+bot.use(antiForward);
 
 mongoose
     .connect(process.env.MONGO_URI)
@@ -77,7 +78,6 @@ bot.command("rules", rulesCommand);
 // Events
 welcomeEvent(bot);
 messageXP(bot);
-antiForward(bot);
 
 // Start Bot
 bot.launch();
