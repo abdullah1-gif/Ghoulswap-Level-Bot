@@ -1,5 +1,6 @@
 require("dotenv").config();
 
+const express = require("express");
 const { Telegraf } = require("telegraf");
 const mongoose = require("mongoose");
 
@@ -40,7 +41,13 @@ const giveawayEnd = require("./events/giveawayEnd");
 const grerollCommand = require("./commands/greroll");
 const gendCommand = require("./commands/gend");
 const gdeleteCommand = require("./commands/gdelete");
+
 const bot = new Telegraf(process.env.BOT_TOKEN);
+
+const app = express();
+
+const PORT = process.env.PORT || 3000;
+
 const startButtons = require("./events/startButtons");
 
 bot.use(antiSpam);
@@ -96,7 +103,42 @@ giveawayEvent(bot);
 giveawayEnd(bot);
 startButtons(bot);
 
-// Start Bot
-bot.launch();
+// =========================
+// Health Check
+// =========================
 
-console.log("✅ Bot is Running...");
+app.get("/", (req, res) => {
+
+    res.send("✅ Ghoulswap Bot is Running!");
+
+});
+
+// =========================
+// Telegram Webhook
+// =========================
+
+app.use(bot.webhookCallback("/webhook"));
+
+// =========================
+// Start Server
+// =========================
+
+app.listen(PORT, async () => {
+
+    console.log(`✅ Server Running on Port ${PORT}`);
+
+    if (process.env.WEBHOOK_URL) {
+
+        await bot.telegram.setWebhook(
+            `${process.env.WEBHOOK_URL}/webhook`
+        );
+
+        console.log("✅ Webhook Connected");
+
+    } else {
+
+        console.log("❌ WEBHOOK_URL Missing");
+
+    }
+
+});
