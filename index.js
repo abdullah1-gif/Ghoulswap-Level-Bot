@@ -41,6 +41,7 @@ const grerollCommand = require("./commands/greroll");
 const gendCommand = require("./commands/gend");
 const gdeleteCommand = require("./commands/gdelete");
 const bot = new Telegraf(process.env.BOT_TOKEN);
+const startButtons = require("./events/startButtons");
 
 bot.use(antiSpam);
 bot.use(antiLink);
@@ -86,12 +87,14 @@ bot.command("rules", rulesCommand);
 bot.command("gdelete", gdeleteCommand);
 bot.command("verify", verifyCommand);
 
+
 // Events
 welcomeEvent(bot);
 messageXP(bot);
 verificationEvent(bot);
 giveawayEvent(bot);
 giveawayEnd(bot);
+startButtons(bot);
 
 // Start Bot
 bot.launch();
