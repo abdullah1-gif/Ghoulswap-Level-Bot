@@ -32,6 +32,8 @@ const antiSpam = require("./middlewares/antiSpam");
 const antiLink = require("./middlewares/antiLink");
 const antiMedia = require("./middlewares/antiMedia");
 const antiForward = require("./middlewares/antiForward");
+const verifyCommand = require("./commands/verify");
+const verificationEvent = require("./events/verification");
 
 const bot = new Telegraf(process.env.BOT_TOKEN);
 
@@ -75,9 +77,12 @@ bot.command("unwarn", unwarnCommand);
 
 bot.command("rules", rulesCommand);
 
+bot.command("verify", verifyCommand);
+
 // Events
 welcomeEvent(bot);
 messageXP(bot);
+verificationEvent(bot);
 
 // Start Bot
 bot.launch();
