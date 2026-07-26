@@ -34,7 +34,12 @@ const antiMedia = require("./middlewares/antiMedia");
 const antiForward = require("./middlewares/antiForward");
 const verifyCommand = require("./commands/verify");
 const verificationEvent = require("./events/verification");
-
+const gstartCommand = require("./commands/gstart");
+const giveawayEvent = require("./events/giveaway");
+const giveawayEnd = require("./events/giveawayEnd");
+const grerollCommand = require("./commands/greroll");
+const gendCommand = require("./commands/gend");
+const gdeleteCommand = require("./commands/gdelete");
 const bot = new Telegraf(process.env.BOT_TOKEN);
 
 bot.use(antiSpam);
@@ -74,15 +79,19 @@ bot.command("ban", banCommand);
 bot.command("unban", unbanCommand);
 bot.command("warn", warnCommand);
 bot.command("unwarn", unwarnCommand);
-
+bot.command("gstart", gstartCommand);
+bot.command("greroll", grerollCommand);
+bot.command("gend", gendCommand);
 bot.command("rules", rulesCommand);
-
+bot.command("gdelete", gdeleteCommand);
 bot.command("verify", verifyCommand);
 
 // Events
 welcomeEvent(bot);
 messageXP(bot);
 verificationEvent(bot);
+giveawayEvent(bot);
+giveawayEnd(bot);
 
 // Start Bot
 bot.launch();
