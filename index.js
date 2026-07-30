@@ -105,6 +105,11 @@ giveawayEnd(bot);
 startButtons(bot);
 tagAll(bot);
 
+bot.command("test123", async (ctx) => {
+    console.log("TEST COMMAND WORKING");
+    await ctx.reply("✅ Test command works!");
+});
+
 // =========================
 // Health Check
 // =========================
