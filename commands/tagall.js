@@ -25,6 +25,9 @@ module.exports = (bot) => {
         groups: groupId,
       });
 
+      console.log("Group ID:", groupId);
+      console.log("Users Found:", users.length);
+
       if (!users.length) {
         return ctx.reply("❌ Is group me koi user database me nahi mila.");
       }
@@ -32,31 +35,39 @@ module.exports = (bot) => {
       let message = "";
 
       if (text) {
-        message += `📢 ${text}\n\n`;
+        message += `📢 <b>${text}</b>\n\n`;
       }
 
       for (const user of users) {
         if (user.telegramId === ctx.botInfo.id) continue;
 
-        if (user.username) {
-          message += `@${user.username} `;
-        } else {
-          message += `[${user.firstName}](tg://user?id=${user.telegramId}) `;
-        }
+        const name =
+          user.firstName ||
+          user.username ||
+          `User ${user.telegramId}`;
+
+        message += `<a href="tg://user?id=${user.telegramId}">${name}</a> `;
 
         // Telegram message limit
         if (message.length > 3500) {
-          await ctx.replyWithMarkdown(message);
+          await ctx.reply(message, {
+            parse_mode: "HTML",
+            disable_web_page_preview: true,
+          });
+
           message = "";
         }
       }
 
-      if (message.length) {
-        await ctx.replyWithMarkdown(message);
+      if (message.length > 0) {
+        await ctx.reply(message, {
+          parse_mode: "HTML",
+          disable_web_page_preview: true,
+        });
       }
 
     } catch (err) {
-      console.error(err);
+      console.error("TagAll Error:", err);
       ctx.reply("❌ Tag All Error.");
     }
   });
