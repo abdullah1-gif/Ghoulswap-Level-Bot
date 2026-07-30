@@ -94,7 +94,7 @@ bot.command("gend", gendCommand);
 bot.command("rules", rulesCommand);
 bot.command("gdelete", gdeleteCommand);
 bot.command("verify", verifyCommand);
-
+bot.command("all", tagAll);
 
 // Events
 welcomeEvent(bot);
@@ -103,7 +103,6 @@ verificationEvent(bot);
 giveawayEvent(bot);
 giveawayEnd(bot);
 startButtons(bot);
-tagAll(bot);
 
 // =========================
 // Health Check
@@ -113,10 +112,6 @@ app.get("/", (req, res) => {
 
     res.send("✅ Ghoulswap Bot is Running!");
 
-});
-
-bot.on("text", (ctx) => {
-    console.log("TEXT:", ctx.message.text);
 });
 
 // =========================

@@ -1,90 +1,62 @@
 const User = require("../models/User");
 const isAdmin = require("../utils/isAdmin");
 
-module.exports = (bot) => {
-  bot.hears("/all", async (ctx) => {
+module.exports = async (ctx) => {
+  try {
+    if (ctx.chat.type === "private") {
+      return ctx.reply("❌ Ye command sirf groups me use ho sakti hai.");
+    }
 
-    console.log("✅ /all command received");
+    const admin = await isAdmin(ctx);
 
-    try {
+    if (!admin) {
+      return ctx.reply("❌ Sirf admins ye command use kar sakte hain.");
+    }
 
-      // Sirf groups me chale
-      if (ctx.chat.type === "private") {
-        return ctx.reply("❌ Ye command sirf groups me use ho sakti hai.");
+    const groupId = ctx.chat.id;
+
+    const text = ctx.message.text.split(" ").slice(1).join(" ");
+
+    const users = await User.find({
+      groups: groupId,
+    });
+
+    if (!users.length) {
+      return ctx.reply("❌ Is group me koi user nahi mila.");
+    }
+
+    let message = "";
+
+    if (text) {
+      message += `📢 ${text}\n\n`;
+    }
+
+    for (const user of users) {
+      if (user.username) {
+        message += `@${user.username} `;
+      } else {
+        message += `<a href="tg://user?id=${user.telegramId}">${user.firstName}</a> `;
       }
 
-      console.log("Chat Type:", ctx.chat.type);
+      if (message.length > 3500) {
+        await ctx.reply(message, {
+          parse_mode: "HTML",
+          disable_web_page_preview: true,
+        });
 
-      // Admin Check
-      const admin = await isAdmin(ctx);
-
-      console.log("Admin Check:", admin);
-
-      if (!admin) {
-        return ctx.reply("❌ Sirf admins ye command use kar sakte hain.");
+        message = "";
       }
+    }
 
-      const groupId = ctx.chat.id;
-
-      console.log("Group ID:", groupId);
-
-      // Command ke baad ka text
-      const text = ctx.message.text.split(" ").slice(1).join(" ");
-
-      // Database se users
-      const users = await User.find({
-        groups: groupId,
-      });
-
-      console.log("Users Found:", users.length);
-
-      if (users.length === 0) {
-        return ctx.reply("❌ Is group me koi user database me nahi mila.");
-      }
-
-      let message = "";
-
-      if (text) {
-        message += `📢 ${text}\n\n`;
-      }
-
-      users.forEach((user) => {
-
-        console.log(
-          "User:",
-          user.firstName,
-          user.username,
-          user.telegramId
-        );
-
-        if (user.username) {
-          message += `@${user.username} `;
-        } else {
-          message += `<a href="tg://user?id=${user.telegramId}">${user.firstName}</a> `;
-        }
-
-      });
-
-      console.log("Final Message:");
-      console.log(message);
-
+    if (message.length) {
       await ctx.reply(message, {
         parse_mode: "HTML",
         disable_web_page_preview: true,
       });
-
-      console.log("✅ Message Sent");
-
-    } catch (err) {
-
-      console.error("❌ TAG ALL ERROR");
-      console.error(err);
-
-      return ctx.reply(
-        `❌ Error:\n${err.message}`
-      );
-
     }
 
-  });
+  } catch (err) {
+    console.error(err);
+    ctx.reply("❌ Tag All Error.");
+  }
 };
