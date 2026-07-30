@@ -34,6 +34,12 @@ module.exports = (bot) => {
 
             user.lastMessage = now;
 
+            const groupId = ctx.chat.id;
+
+if (!user.groups.includes(groupId)) {
+    user.groups.push(groupId);
+}
+
             // =========================
             // Message Counters
             // =========================

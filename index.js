@@ -41,6 +41,7 @@ const giveawayEnd = require("./events/giveawayEnd");
 const grerollCommand = require("./commands/greroll");
 const gendCommand = require("./commands/gend");
 const gdeleteCommand = require("./commands/gdelete");
+const tagAll = require("./commands/tagall");
 
 const bot = new Telegraf(process.env.BOT_TOKEN);
 
@@ -102,6 +103,7 @@ verificationEvent(bot);
 giveawayEvent(bot);
 giveawayEnd(bot);
 startButtons(bot);
+tagAll(bot);
 
 // =========================
 // Health Check

@@ -83,6 +83,10 @@ lastWarning: {
     type: Date,
     default: null,
 },
+groups: {
+    type: [Number],
+    default: [],
+},
 });
 
 module.exports = mongoose.model("User", userSchema);
