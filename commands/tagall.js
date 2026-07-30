@@ -2,7 +2,7 @@ const User = require("../models/User");
 const isAdmin = require("../utils/isAdmin");
 
 module.exports = (bot) => {
-  bot.command("all", async (ctx) => {
+  bot.hears("/all", async (ctx) => {
 
     console.log("✅ /all command received");
 
