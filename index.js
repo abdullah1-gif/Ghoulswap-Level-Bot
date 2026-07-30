@@ -105,11 +105,6 @@ giveawayEnd(bot);
 startButtons(bot);
 tagAll(bot);
 
-bot.command("test123", async (ctx) => {
-    console.log("TEST COMMAND WORKING");
-    await ctx.reply("✅ Test command works!");
-});
-
 // =========================
 // Health Check
 // =========================
@@ -118,6 +113,10 @@ app.get("/", (req, res) => {
 
     res.send("✅ Ghoulswap Bot is Running!");
 
+});
+
+bot.on("text", (ctx) => {
+    console.log("TEXT:", ctx.message.text);
 });
 
 // =========================
