@@ -150,7 +150,8 @@ Press the Verify button again to retry.`
             await ctx.reply(
 `✅ Verification Successful!
 
-Welcome to the community, ${ctx.from.first_name}.`
+Welcome to the community, ${ctx.from.first_name}.
+use /start to get started.`
             );
 
             await sendLog(
