@@ -1,5 +1,6 @@
 const User = require("../models/User");
 const { requiredXP } = require("../utils/levelSystem");
+const deleteAfter = require("../utils/deleteAfter");
 
 module.exports = async (ctx) => {
     try {
@@ -9,7 +10,9 @@ module.exports = async (ctx) => {
         });
 
         if (!user) {
-            return ctx.reply("❌ Use /start first.");
+            const message = await ctx.reply("❌ Use /start first.");
+            deleteAfter(ctx, message, 30);
+            return;
         }
 
         const users = await User.find()
@@ -32,8 +35,7 @@ module.exports = async (ctx) => {
             "█".repeat(filled) +
             "░".repeat(10 - filled);
 
-        ctx.reply(
-
+        const message = await ctx.reply(
 `🏆 Ghoulswap Rank
 
 ━━━━━━━━━━━━━━
@@ -50,6 +52,8 @@ module.exports = async (ctx) => {
 
 ━━━━━━━━━━━━━━`
         );
+
+        deleteAfter(ctx, message, 30);
 
     } catch (err) {
 
