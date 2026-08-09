@@ -2,6 +2,7 @@ const User = require("../models/User");
 
 const { requiredXP } = require("../utils/levelSystem");
 const getRole = require("../utils/getRole");
+const deleteAfter = require("../utils/deleteAfter");
 
 module.exports = async (ctx) => {
   try {
@@ -31,7 +32,7 @@ const progress =
     "█".repeat(filled) +
     "░".repeat(10 - filled);
 
-    return ctx.reply(
+    const message = await ctx.reply(
 `👤 Ghoulswap Profile
 
 ━━━━━━━━━━━━━━
@@ -50,6 +51,8 @@ const progress =
 📅 Joined:
 ${user.joinedAt.toDateString()}`
     );
+
+    deleteAfter(ctx, message, 30);
 
   } catch (err) {
     console.log(err);
