@@ -20,6 +20,21 @@ module.exports = (bot) => {
             if (!user) return;
 
             // =========================
+            // Save Group Membership
+            // =========================
+
+            if (
+                ctx.chat.type === "group" ||
+                ctx.chat.type === "supergroup"
+            ) {
+
+                if (!user.groups.includes(ctx.chat.id)) {
+                    user.groups.push(ctx.chat.id);
+                }
+
+            }
+
+            // =========================
             // XP Cooldown
             // =========================
 
@@ -29,16 +44,13 @@ module.exports = (bot) => {
                 user.lastMessage &&
                 now - user.lastMessage < 30000
             ) {
+
+                await user.save();
                 return;
+
             }
 
             user.lastMessage = now;
-
-            const groupId = ctx.chat.id;
-
-if (!user.groups.includes(groupId)) {
-    user.groups.push(groupId);
-}
 
             // =========================
             // Message Counters
@@ -76,24 +88,31 @@ if (!user.groups.includes(groupId)) {
             ) {
 
                 user.dailyMissionClaimed = true;
-                await user.save();
 
                 const missionReward = await addXP(user, 100);
 
-                await ctx.reply(
+                const message = await ctx.reply(
 `🎉 Daily Mission Completed!
 
 🏆 Reward: +100 XP`
                 );
 
+                // Agar deleteAfter use kar rahe ho
+                const deleteAfter = require("../utils/deleteAfter");
+                deleteAfter(ctx, message, 30);
+
                 if (missionReward.leveledUp) {
 
-                    await ctx.reply(
+                    const levelMessage = await ctx.reply(
 `🎊 Congratulations!
 
 You reached Level ${missionReward.level}!`
                     );
+
+                    deleteAfter(ctx, levelMessage, 30);
+
                 }
+
             }
 
             // =========================
@@ -102,12 +121,22 @@ You reached Level ${missionReward.level}!`
 
             if (result.leveledUp) {
 
-                await ctx.reply(
+                const message = await ctx.reply(
 `🎉 Congratulations ${ctx.from.first_name}!
 
 You reached Level ${result.level}!`
                 );
+
+                const deleteAfter = require("../utils/deleteAfter");
+                deleteAfter(ctx, message, 30);
+
             }
+
+            // =========================
+            // Save User
+            // =========================
+
+            await user.save();
 
         } catch (err) {
 

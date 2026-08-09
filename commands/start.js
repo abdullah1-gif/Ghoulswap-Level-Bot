@@ -7,10 +7,12 @@ module.exports = async (ctx) => {
     try {
 
         let user = await User.findOne({
-
             telegramId: ctx.from.id,
-
         });
+
+        // =========================
+        // Create New User
+        // =========================
 
         if (!user) {
 
@@ -24,9 +26,45 @@ module.exports = async (ctx) => {
 
                 lastName: ctx.from.last_name || "",
 
+                groups: (
+                    ctx.chat.type === "group" ||
+                    ctx.chat.type === "supergroup"
+                )
+                    ? [ctx.chat.id]
+                    : [],
+
             });
 
+        } else {
+
+            // =========================
+            // Save Group Membership
+            // =========================
+
+            if (
+                ctx.chat.type === "group" ||
+                ctx.chat.type === "supergroup"
+            ) {
+
+                if (!user.groups.includes(ctx.chat.id)) {
+
+                    user.groups.push(ctx.chat.id);
+
+                    await user.save();
+
+                    console.log(
+                        `✅ Group Added: ${ctx.chat.id} -> ${user.telegramId}`
+                    );
+
+                }
+
+            }
+
         }
+
+        // =========================
+        // Welcome Message
+        // =========================
 
         const message = await ctx.reply(
 `👻 Welcome to Ghoulswap Level Bot!
@@ -37,12 +75,12 @@ Choose an option below 👇`,
             mainMenu
         );
 
-        // Delete /start response after 30 seconds
+        // Delete after 30 seconds
         deleteAfter(ctx, message, 30);
 
     } catch (err) {
 
-        console.error(err);
+        console.error("Start Command Error:", err);
 
         const message = await ctx.reply(
             "❌ Something went wrong."
