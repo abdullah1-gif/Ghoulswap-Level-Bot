@@ -1,6 +1,7 @@
 const removeXP = require("../utils/removeXP");
 const checkAdmin = require("../utils/isAdmin");
 const findUser = require("../utils/findUser");
+const deleteAfter = require("../utils/deleteAfter");
 
 module.exports = async (ctx) => {
     try {
@@ -8,7 +9,12 @@ module.exports = async (ctx) => {
         const isAdmin = await checkAdmin(ctx);
 
         if (!isAdmin) {
-            return ctx.reply("❌ Only group admins can use this command.");
+            const message = await ctx.reply(
+                "❌ Only group admins can use this command."
+            );
+
+            deleteAfter(ctx, message, 30);
+            return;
         }
 
         const args = ctx.message.text.trim().split(/\s+/);
@@ -19,7 +25,7 @@ module.exports = async (ctx) => {
         if (ctx.message.reply_to_message) {
 
             if (args.length !== 2) {
-                return ctx.reply(
+                const message = await ctx.reply(
 `Usage:
 
 Reply Method:
@@ -29,6 +35,9 @@ Reply to a user's message:
 Username Method:
 /removexp @username 100`
                 );
+
+                deleteAfter(ctx, message, 30);
+                return;
             }
 
             xp = Number(args[1]);
@@ -37,7 +46,7 @@ Username Method:
 
             // ===== Username Method =====
             if (args.length !== 3) {
-                return ctx.reply(
+                const message = await ctx.reply(
 `Usage:
 
 Reply Method:
@@ -47,24 +56,37 @@ Reply to a user's message:
 Username Method:
 /removexp @username 100`
                 );
+
+                deleteAfter(ctx, message, 30);
+                return;
             }
 
             xp = Number(args[2]);
         }
 
         if (isNaN(xp) || xp <= 0) {
-            return ctx.reply("❌ Invalid XP amount.");
+            const message = await ctx.reply(
+                "❌ Invalid XP amount."
+            );
+
+            deleteAfter(ctx, message, 30);
+            return;
         }
 
         const user = await findUser(ctx);
 
         if (!user) {
-            return ctx.reply("❌ User not found.");
+            const message = await ctx.reply(
+                "❌ User not found."
+            );
+
+            deleteAfter(ctx, message, 30);
+            return;
         }
 
         const result = await removeXP(user, xp);
 
-        let message = `✅ XP Removed
+        let messageText = `✅ XP Removed
 
 👤 ${user.firstName}
 
@@ -77,15 +99,23 @@ Username Method:
 🏆 Total XP: ${result.totalXP}`;
 
         if (result.leveledDown) {
-            message += `
+            messageText += `
 
 📉 ${user.firstName} dropped to Level ${result.level}!`;
         }
 
-        return ctx.reply(message);
+        const message = await ctx.reply(messageText);
+
+        deleteAfter(ctx, message, 30);
 
     } catch (err) {
+
         console.log(err);
-        ctx.reply("❌ Something went wrong.");
+
+        const errorMessage = await ctx.reply(
+            "❌ Something went wrong."
+        );
+
+        deleteAfter(ctx, errorMessage, 30);
     }
 };

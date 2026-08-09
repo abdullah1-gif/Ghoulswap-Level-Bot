@@ -2,6 +2,7 @@ const Giveaway = require("../models/Giveaway");
 const checkAdmin = require("../utils/isAdmin");
 const pickWinner = require("../utils/pickWinner");
 const giveawayMessage = require("../utils/giveawayMessage");
+const deleteAfter = require("../utils/deleteAfter");
 
 module.exports = async (ctx) => {
 
@@ -11,24 +12,26 @@ module.exports = async (ctx) => {
 
         if (!isAdmin) {
 
-            return ctx.reply(
+            const message = await ctx.reply(
                 "❌ Only group admins can use this command."
             );
 
+            deleteAfter(ctx, message, 30);
+            return;
         }
 
         const args = ctx.message.text.split(" ");
 
         if (args.length < 2) {
 
-            return ctx.reply(
-
+            const message = await ctx.reply(
 `❌ Usage:
 
 /gend GiveawayID`
-
             );
 
+            deleteAfter(ctx, message, 30);
+            return;
         }
 
         const giveawayId = args[1];
@@ -37,18 +40,22 @@ module.exports = async (ctx) => {
 
         if (!giveaway) {
 
-            return ctx.reply(
+            const message = await ctx.reply(
                 "❌ Giveaway not found."
             );
 
+            deleteAfter(ctx, message, 30);
+            return;
         }
 
         if (giveaway.ended) {
 
-            return ctx.reply(
+            const message = await ctx.reply(
                 "❌ Giveaway has already ended."
             );
 
+            deleteAfter(ctx, message, 30);
+            return;
         }
 
         // =========================
@@ -96,17 +103,11 @@ module.exports = async (ctx) => {
         );
 
         await ctx.telegram.editMessageText(
-
             giveaway.chatId,
-
             giveaway.messageId,
-
             undefined,
-
             giveawayCard.text,
-
             giveawayCard.extra
-
         );
 
         // =========================
@@ -122,10 +123,10 @@ module.exports = async (ctx) => {
         console.log("Giveaway End Error:");
         console.log(err);
 
-        ctx.reply(
+        const errorMessage = await ctx.reply(
             "❌ Something went wrong."
         );
 
+        deleteAfter(ctx, errorMessage, 30);
     }
-
 };

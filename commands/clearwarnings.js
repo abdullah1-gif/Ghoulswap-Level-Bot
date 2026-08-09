@@ -1,5 +1,6 @@
 const checkAdmin = require("../utils/isAdmin");
 const findUser = require("../utils/findUser");
+const deleteAfter = require("../utils/deleteAfter");
 
 module.exports = async (ctx) => {
     try {
@@ -7,13 +8,18 @@ module.exports = async (ctx) => {
         const isAdmin = await checkAdmin(ctx);
 
         if (!isAdmin) {
-            return ctx.reply("❌ Only group admins can use this command.");
+            const message = await ctx.reply(
+                "❌ Only group admins can use this command."
+            );
+
+            deleteAfter(ctx, message, 30);
+            return;
         }
 
         const user = await findUser(ctx);
 
         if (!user) {
-            return ctx.reply(
+            const message = await ctx.reply(
 `❌ User not found.
 
 Usage:
@@ -24,6 +30,9 @@ Reply Method:
 Username Method:
 /clearwarnings @username`
             );
+
+            deleteAfter(ctx, message, 30);
+            return;
         }
 
         user.warnings = 0;
@@ -31,7 +40,7 @@ Username Method:
 
         await user.save();
 
-        return ctx.reply(
+        const successMessage = await ctx.reply(
 `✅ Warnings Cleared
 
 👤 ${user.firstName}
@@ -39,10 +48,16 @@ Username Method:
 Current Warnings: 0`
         );
 
+        deleteAfter(ctx, successMessage, 30);
+
     } catch (err) {
 
         console.log(err);
-        ctx.reply("❌ Something went wrong.");
 
+        const errorMessage = await ctx.reply(
+            "❌ Something went wrong."
+        );
+
+        deleteAfter(ctx, errorMessage, 30);
     }
 };

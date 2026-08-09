@@ -1,5 +1,6 @@
 const User = require("../models/User");
 const getRole = require("../utils/getRole");
+const deleteAfter = require("../utils/deleteAfter");
 
 module.exports = async (ctx) => {
     try {
@@ -9,7 +10,10 @@ module.exports = async (ctx) => {
             .limit(10);
 
         if (users.length === 0) {
-            return ctx.reply("📭 No users found.");
+            const message = await ctx.reply("📭 No users found.");
+
+            deleteAfter(ctx, message, 30);
+            return;
         }
 
         let message = `🏆 Ghoulswap Leaderboard
@@ -47,13 +51,20 @@ module.exports = async (ctx) => {
 ━━━━━━━━━━━━━━
 
 `;
-
         });
 
-        return ctx.reply(message);
+        const sentMessage = await ctx.reply(message);
+
+        deleteAfter(ctx, sentMessage, 30);
 
     } catch (err) {
+
         console.log(err);
-        ctx.reply("❌ Failed to load leaderboard.");
+
+        const errorMessage = await ctx.reply(
+            "❌ Failed to load leaderboard."
+        );
+
+        deleteAfter(ctx, errorMessage, 30);
     }
 };

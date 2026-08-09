@@ -1,6 +1,7 @@
 const { Markup } = require("telegraf");
 const Verification = require("../models/Verification");
 const sendLog = require("../utils/sendLog");
+const deleteAfter = require("../utils/deleteAfter");
 
 module.exports = (bot) => {
 
@@ -20,10 +21,12 @@ module.exports = (bot) => {
 
             if (verification && verification.verified) {
 
-                return ctx.reply(
-`✅ You are already verified.`
+                const message = await ctx.reply(
+                    "✅ You are already verified."
                 );
 
+                deleteAfter(ctx, message, 30);
+                return;
             }
 
             const num1 = Math.floor(Math.random() * 10) + 1;
@@ -38,8 +41,7 @@ module.exports = (bot) => {
                 answer + 4
             ].sort(() => Math.random() - 0.5);
 
-            await ctx.reply(
-
+            const message = await ctx.reply(
 `🤖 Human Verification
 
 Please solve the captcha.
@@ -58,8 +60,10 @@ ${num1} + ${num2} = ?`,
                     ])
 
                 )
-
             );
+
+            // Delete captcha after 30 seconds
+            deleteAfter(ctx, message, 30);
 
         } catch (err) {
 
@@ -68,6 +72,7 @@ ${num1} + ${num2} = ?`,
         }
 
     });
+
 
     // =========================
     // Captcha Handler
@@ -84,12 +89,14 @@ ${num1} + ${num2} = ?`,
 
             if (correct !== selected) {
 
-                return ctx.reply(
+                const message = await ctx.reply(
 `❌ Wrong answer!
 
 Press the Verify button again to retry.`
                 );
 
+                deleteAfter(ctx, message, 30);
+                return;
             }
 
             let verification = await Verification.findOne({
@@ -108,6 +115,7 @@ Press the Verify button again to retry.`
             verification.verifiedAt = new Date();
 
             await verification.save();
+
 
             // =========================
             // Auto Unrestrict
@@ -138,7 +146,9 @@ Press the Verify button again to retry.`
                     }
                 );
 
-                console.log(`✅ User Unrestricted: ${ctx.from.id}`);
+                console.log(
+                    `✅ User Unrestricted: ${ctx.from.id}`
+                );
 
             } catch (err) {
 
@@ -147,12 +157,25 @@ Press the Verify button again to retry.`
 
             }
 
-            await ctx.reply(
+
+            // =========================
+            // Verification Success
+            // =========================
+
+            const message = await ctx.reply(
 `✅ Verification Successful!
 
 Welcome to the community, ${ctx.from.first_name}.
-use /start to get started.`
+
+Use /start to get started.`
             );
+
+            deleteAfter(ctx, message, 30);
+
+
+            // =========================
+            // Verification Log
+            // =========================
 
             await sendLog(
                 ctx,

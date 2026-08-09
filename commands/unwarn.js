@@ -1,6 +1,7 @@
 const checkAdmin = require("../utils/isAdmin");
 const findUser = require("../utils/findUser");
 const sendLog = require("../utils/sendLog");
+const deleteAfter = require("../utils/deleteAfter");
 
 module.exports = async (ctx) => {
 
@@ -9,15 +10,18 @@ module.exports = async (ctx) => {
         const isAdmin = await checkAdmin(ctx);
 
         if (!isAdmin) {
-            return ctx.reply(
+            const message = await ctx.reply(
                 "❌ Only group admins can use this command."
             );
+
+            deleteAfter(ctx, message, 30);
+            return;
         }
 
         const user = await findUser(ctx);
 
         if (!user) {
-            return ctx.reply(
+            const message = await ctx.reply(
 `❌ User not found.
 
 Usage:
@@ -28,20 +32,29 @@ Reply Method:
 Username Method:
 /unwarn @username`
             );
+
+            deleteAfter(ctx, message, 30);
+            return;
         }
 
         if (user.warnings <= 0) {
-            return ctx.reply(
-`ℹ️ ${user.firstName} has no warnings.`
+            const message = await ctx.reply(
+                `ℹ️ ${user.firstName} has no warnings.`
             );
+
+            deleteAfter(ctx, message, 30);
+            return;
         }
 
         user.warnings--;
 
         await user.save();
 
+        // =========================
         // Success Message
-        await ctx.reply(
+        // =========================
+
+        const successMessage = await ctx.reply(
 `✅ Warning Removed
 
 👤 ${user.firstName}
@@ -50,7 +63,13 @@ Current Warnings:
 ${user.warnings}/3`
         );
 
-        // Log
+        deleteAfter(ctx, successMessage, 30);
+
+
+        // =========================
+        // Moderation Log
+        // =========================
+
         await sendLog(
             ctx,
 `📋 Moderation Log
@@ -82,9 +101,10 @@ ${user.warnings}/3
 
         console.log(err);
 
-        ctx.reply(
+        const errorMessage = await ctx.reply(
             "❌ Something went wrong."
         );
-    }
 
+        deleteAfter(ctx, errorMessage, 30);
+    }
 };

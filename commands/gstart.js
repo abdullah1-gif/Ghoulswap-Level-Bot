@@ -2,6 +2,7 @@ const { Markup } = require("telegraf");
 const checkAdmin = require("../utils/isAdmin");
 const Giveaway = require("../models/Giveaway");
 const giveawayMessage = require("../utils/giveawayMessage");
+const deleteAfter = require("../utils/deleteAfter");
 
 module.exports = async (ctx) => {
 
@@ -11,17 +12,21 @@ module.exports = async (ctx) => {
 
         if (!isAdmin) {
 
-            return ctx.reply(
+            const message = await ctx.reply(
                 "❌ Only group admins can use this command."
             );
 
+            deleteAfter(ctx, message, 30);
+            return;
         }
 
-        const text = ctx.message.text.replace("/gstart", "").trim();
+        const text = ctx.message.text
+            .replace("/gstart", "")
+            .trim();
 
         if (!text) {
 
-            return ctx.reply(
+            const message = await ctx.reply(
 `❌ Usage:
 
 /gstart Prize | Winners | Duration
@@ -31,13 +36,17 @@ Example:
 /gstart 100 HBAR | 1 | 10m`
             );
 
+            deleteAfter(ctx, message, 30);
+            return;
         }
 
-        const parts = text.split("|").map(part => part.trim());
+        const parts = text
+            .split("|")
+            .map(part => part.trim());
 
         if (parts.length !== 3) {
 
-            return ctx.reply(
+            const message = await ctx.reply(
 `❌ Invalid format.
 
 Example:
@@ -45,6 +54,8 @@ Example:
 /gstart 100 HBAR | 1 | 10m`
             );
 
+            deleteAfter(ctx, message, 30);
+            return;
         }
 
         const prize = parts[0];
@@ -53,20 +64,32 @@ Example:
 
         if (!prize) {
 
-            return ctx.reply("❌ Invalid prize.");
+            const message = await ctx.reply(
+                "❌ Invalid prize."
+            );
 
+            deleteAfter(ctx, message, 30);
+            return;
         }
 
         if (isNaN(winners) || winners <= 0) {
 
-            return ctx.reply("❌ Invalid winner count.");
+            const message = await ctx.reply(
+                "❌ Invalid winner count."
+            );
 
+            deleteAfter(ctx, message, 30);
+            return;
         }
 
         if (!duration) {
 
-            return ctx.reply("❌ Invalid duration.");
+            const message = await ctx.reply(
+                "❌ Invalid duration."
+            );
 
+            deleteAfter(ctx, message, 30);
+            return;
         }
 
         // =========================
@@ -77,7 +100,7 @@ Example:
 
         if (!match) {
 
-            return ctx.reply(
+            const message = await ctx.reply(
 `❌ Invalid duration.
 
 Examples:
@@ -87,6 +110,8 @@ Examples:
 2d`
             );
 
+            deleteAfter(ctx, message, 30);
+            return;
         }
 
         const value = Number(match[1]);
@@ -108,7 +133,9 @@ Examples:
 
         }
 
-        const endAt = new Date(Date.now() + milliseconds);
+        const endAt = new Date(
+            Date.now() + milliseconds
+        );
 
         // =========================
         // Save Giveaway
@@ -134,16 +161,14 @@ Examples:
         // Giveaway Message
         // =========================
 
-       // =========================
-// Giveaway Message
-// =========================
+        const giveawayCard =
+            giveawayMessage(giveaway);
 
-const giveawayCard = giveawayMessage(giveaway);
+        const message = await ctx.reply(
+            giveawayCard.text,
+            giveawayCard.extra
+        );
 
-const message = await ctx.reply(
-    giveawayCard.text,
-    giveawayCard.extra
-);
         giveaway.messageId = message.message_id;
 
         await giveaway.save();
@@ -152,10 +177,10 @@ const message = await ctx.reply(
 
         console.log(err);
 
-        ctx.reply(
+        const errorMessage = await ctx.reply(
             "❌ Something went wrong."
         );
 
+        deleteAfter(ctx, errorMessage, 30);
     }
-
 };

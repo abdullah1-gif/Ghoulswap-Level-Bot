@@ -1,3 +1,9 @@
+const deleteAfter = require("../utils/deleteAfter");
+
 module.exports = async (ctx) => {
-  ctx.reply("🏓 Pong!");
+
+    const message = await ctx.reply("🏓 Pong!");
+
+    deleteAfter(ctx, message, 30);
+
 };

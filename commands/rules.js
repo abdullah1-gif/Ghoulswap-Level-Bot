@@ -1,4 +1,5 @@
 const community = require("../config/community");
+const deleteAfter = require("../utils/deleteAfter");
 
 module.exports = async (ctx) => {
 
@@ -8,7 +9,7 @@ module.exports = async (ctx) => {
         rulesText += `${index + 1}. ${rule}\n`;
     });
 
-    return ctx.reply(
+    const message = await ctx.reply(
 `📜 ${community.name} Community Rules
 
 ━━━━━━━━━━━━━━
@@ -25,5 +26,7 @@ ${community.docs}
 
 ❌ Breaking the rules may result in warnings or removal.`
     );
+
+    deleteAfter(ctx, message, 30);
 
 };

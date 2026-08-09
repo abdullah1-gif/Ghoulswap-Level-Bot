@@ -1,6 +1,7 @@
 const Giveaway = require("../models/Giveaway");
 const checkAdmin = require("../utils/isAdmin");
 const pickWinner = require("../utils/pickWinner");
+const deleteAfter = require("../utils/deleteAfter");
 
 module.exports = async (ctx) => {
 
@@ -10,24 +11,26 @@ module.exports = async (ctx) => {
 
         if (!isAdmin) {
 
-            return ctx.reply(
+            const message = await ctx.reply(
                 "❌ Only group admins can use this command."
             );
 
+            deleteAfter(ctx, message, 30);
+            return;
         }
 
         const args = ctx.message.text.split(" ");
 
         if (args.length < 2) {
 
-            return ctx.reply(
-
+            const message = await ctx.reply(
 `❌ Usage:
 
 /greroll GiveawayID`
-
             );
 
+            deleteAfter(ctx, message, 30);
+            return;
         }
 
         const giveawayId = args[1];
@@ -36,26 +39,32 @@ module.exports = async (ctx) => {
 
         if (!giveaway) {
 
-            return ctx.reply(
+            const message = await ctx.reply(
                 "❌ Giveaway not found."
             );
 
+            deleteAfter(ctx, message, 30);
+            return;
         }
 
         if (!giveaway.ended) {
 
-            return ctx.reply(
+            const message = await ctx.reply(
                 "❌ Giveaway has not ended yet."
             );
 
+            deleteAfter(ctx, message, 30);
+            return;
         }
 
         if (giveaway.participants.length === 0) {
 
-            return ctx.reply(
+            const message = await ctx.reply(
                 "❌ No participants found."
             );
 
+            deleteAfter(ctx, message, 30);
+            return;
         }
 
         const winners = pickWinner(
@@ -75,8 +84,7 @@ module.exports = async (ctx) => {
 
         }).join("\n");
 
-        await ctx.reply(
-
+        const message = await ctx.reply(
 `🔄 *GIVEAWAY REROLLED*
 
 ━━━━━━━━━━━━━━
@@ -93,17 +101,18 @@ ${winnerText}
             {
                 parse_mode: "Markdown"
             }
-
         );
+
+        deleteAfter(ctx, message, 30);
 
     } catch (err) {
 
         console.log(err);
 
-        ctx.reply(
+        const errorMessage = await ctx.reply(
             "❌ Something went wrong."
         );
 
+        deleteAfter(ctx, errorMessage, 30);
     }
-
 };

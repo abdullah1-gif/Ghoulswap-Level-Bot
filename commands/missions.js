@@ -1,5 +1,6 @@
 const User = require("../models/User");
 const missions = require("../data/missions");
+const deleteAfter = require("../utils/deleteAfter");
 
 module.exports = async (ctx) => {
     try {
@@ -9,7 +10,9 @@ module.exports = async (ctx) => {
         });
 
         if (!user) {
-            return ctx.reply("❌ Use /start first.");
+            const message = await ctx.reply("❌ Use /start first.");
+            deleteAfter(ctx, message, 30);
+            return;
         }
 
         // ===== Daily Mission =====
@@ -40,7 +43,7 @@ module.exports = async (ctx) => {
                 ? "✅ Completed"
                 : "⏳ In Progress";
 
-        return ctx.reply(
+        const message = await ctx.reply(
 `🎯 Ghoulswap Missions
 
 ━━━━━━━━━━━━━━
@@ -68,8 +71,16 @@ ${weeklyMission.name}
 ${weeklyStatus}`
         );
 
+        deleteAfter(ctx, message, 30);
+
     } catch (err) {
+
         console.log(err);
-        ctx.reply("❌ Something went wrong.");
+
+        const message = await ctx.reply(
+            "❌ Something went wrong."
+        );
+
+        deleteAfter(ctx, message, 30);
     }
 };

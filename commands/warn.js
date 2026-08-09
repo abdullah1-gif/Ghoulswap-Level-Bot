@@ -2,6 +2,7 @@ const checkAdmin = require("../utils/isAdmin");
 const findUser = require("../utils/findUser");
 const addWarning = require("../utils/addWarning");
 const sendLog = require("../utils/sendLog");
+const deleteAfter = require("../utils/deleteAfter");
 
 module.exports = async (ctx) => {
 
@@ -10,15 +11,18 @@ module.exports = async (ctx) => {
         const isAdmin = await checkAdmin(ctx);
 
         if (!isAdmin) {
-            return ctx.reply(
+            const message = await ctx.reply(
                 "❌ Only group admins can use this command."
             );
+
+            deleteAfter(ctx, message, 30);
+            return;
         }
 
         const user = await findUser(ctx);
 
         if (!user) {
-            return ctx.reply(
+            const message = await ctx.reply(
 `❌ User not found.
 
 Usage:
@@ -29,12 +33,18 @@ Reply Method:
 Username Method:
 /warn @username`
             );
+
+            deleteAfter(ctx, message, 30);
+            return;
         }
 
         const warnings = await addWarning(user);
 
+        // =========================
         // Warning Message
-        await ctx.reply(
+        // =========================
+
+        const warningMessage = await ctx.reply(
 `⚠️ Warning Issued
 
 👤 ${user.firstName}
@@ -46,7 +56,13 @@ Current Warnings:
 ${warnings}/3`
         );
 
+        deleteAfter(ctx, warningMessage, 30);
+
+
+        // =========================
         // Log Warning
+        // =========================
+
         await sendLog(
             ctx,
 `📋 Moderation Log
@@ -74,7 +90,11 @@ ${warnings}/3
 ━━━━━━━━━━━━━━`
         );
 
+
+        // =========================
         // Auto Mute
+        // =========================
+
         if (warnings >= 3) {
 
             try {
@@ -91,14 +111,20 @@ ${warnings}/3
                     }
                 );
 
-                await ctx.reply(
+                const muteMessage = await ctx.reply(
 `🔇 ${user.firstName} has been muted for 10 minutes.
 
 Reason:
 Reached 3 warnings.`
                 );
 
+                deleteAfter(ctx, muteMessage, 30);
+
+
+                // =========================
                 // Log Mute
+                // =========================
+
                 await sendLog(
                     ctx,
 `📋 Moderation Log
@@ -133,9 +159,11 @@ Reached 3 Warnings
 
                 console.log(err);
 
-                await ctx.reply(
+                const errorMessage = await ctx.reply(
                     "❌ Failed to mute user."
                 );
+
+                deleteAfter(ctx, errorMessage, 30);
             }
         }
 
@@ -143,9 +171,10 @@ Reached 3 Warnings
 
         console.log(err);
 
-        ctx.reply(
+        const errorMessage = await ctx.reply(
             "❌ Something went wrong."
         );
-    }
 
+        deleteAfter(ctx, errorMessage, 30);
+    }
 };

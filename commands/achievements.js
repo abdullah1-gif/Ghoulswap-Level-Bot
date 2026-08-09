@@ -1,5 +1,6 @@
 const User = require("../models/User");
 const achievements = require("../data/achievements");
+const deleteAfter = require("../utils/deleteAfter");
 
 module.exports = async (ctx) => {
 
@@ -10,7 +11,9 @@ module.exports = async (ctx) => {
         });
 
         if (!user) {
-            return ctx.reply("❌ Use /start first.");
+            const message = await ctx.reply("❌ Use /start first.");
+            deleteAfter(ctx, message, 30);
+            return;
         }
 
         let unlocked = "";
@@ -28,7 +31,7 @@ module.exports = async (ctx) => {
         if (!unlocked) unlocked = "None\n";
         if (!locked) locked = "None\n";
 
-        return ctx.reply(
+        const message = await ctx.reply(
 `🏆 Ghoulswap Achievements
 
 ━━━━━━━━━━━━━━
@@ -44,9 +47,16 @@ ${unlocked}
 ${locked}`
         );
 
-    } catch (err) {
-        console.log(err);
-        ctx.reply("❌ Something went wrong.");
-    }
+        deleteAfter(ctx, message, 30);
 
+    } catch (err) {
+
+        console.log(err);
+
+        const message = await ctx.reply(
+            "❌ Something went wrong."
+        );
+
+        deleteAfter(ctx, message, 30);
+    }
 };

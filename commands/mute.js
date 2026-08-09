@@ -1,6 +1,7 @@
 const checkAdmin = require("../utils/isAdmin");
 const findUser = require("../utils/findUser");
 const sendLog = require("../utils/sendLog");
+const deleteAfter = require("../utils/deleteAfter");
 
 module.exports = async (ctx) => {
 
@@ -9,15 +10,18 @@ module.exports = async (ctx) => {
         const isAdmin = await checkAdmin(ctx);
 
         if (!isAdmin) {
-            return ctx.reply(
+            const message = await ctx.reply(
                 "❌ Only group admins can use this command."
             );
+
+            deleteAfter(ctx, message, 30);
+            return;
         }
 
         const user = await findUser(ctx);
 
         if (!user) {
-            return ctx.reply(
+            const message = await ctx.reply(
 `❌ User not found.
 
 Usage:
@@ -28,6 +32,9 @@ Reply Method:
 Username Method:
 /mute @username 10`
             );
+
+            deleteAfter(ctx, message, 30);
+            return;
         }
 
         const args = ctx.message.text.trim().split(/\s+/);
@@ -37,9 +44,12 @@ Username Method:
         if (ctx.message.reply_to_message) {
 
             if (args.length !== 2) {
-                return ctx.reply(
+                const message = await ctx.reply(
                     "❌ Usage: /mute 10"
                 );
+
+                deleteAfter(ctx, message, 30);
+                return;
             }
 
             minutes = Number(args[1]);
@@ -47,18 +57,24 @@ Username Method:
         } else {
 
             if (args.length !== 3) {
-                return ctx.reply(
+                const message = await ctx.reply(
                     "❌ Usage: /mute @username 10"
                 );
+
+                deleteAfter(ctx, message, 30);
+                return;
             }
 
             minutes = Number(args[2]);
         }
 
         if (isNaN(minutes) || minutes <= 0) {
-            return ctx.reply(
+            const message = await ctx.reply(
                 "❌ Invalid duration."
             );
+
+            deleteAfter(ctx, message, 30);
+            return;
         }
 
         await ctx.telegram.restrictChatMember(
@@ -74,8 +90,11 @@ Username Method:
             }
         );
 
+        // =========================
         // Success Message
-        await ctx.reply(
+        // =========================
+
+        const successMessage = await ctx.reply(
 `🔇 User Muted
 
 👤 ${user.firstName}
@@ -84,7 +103,13 @@ Duration:
 ${minutes} minute(s)`
         );
 
-        // Log
+        deleteAfter(ctx, successMessage, 30);
+
+
+        // =========================
+        // Moderation Log
+        // =========================
+
         await sendLog(
             ctx,
 `📋 Moderation Log
@@ -116,9 +141,10 @@ ${minutes} minute(s)
 
         console.log(err);
 
-        ctx.reply(
+        const errorMessage = await ctx.reply(
             "❌ Failed to mute user."
         );
-    }
 
+        deleteAfter(ctx, errorMessage, 30);
+    }
 };

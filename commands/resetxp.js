@@ -1,6 +1,7 @@
 const resetXP = require("../utils/resetXP");
 const checkAdmin = require("../utils/isAdmin");
 const findUser = require("../utils/findUser");
+const deleteAfter = require("../utils/deleteAfter");
 
 module.exports = async (ctx) => {
     try {
@@ -8,13 +9,18 @@ module.exports = async (ctx) => {
         const isAdmin = await checkAdmin(ctx);
 
         if (!isAdmin) {
-            return ctx.reply("❌ Only group admins can use this command.");
+            const message = await ctx.reply(
+                "❌ Only group admins can use this command."
+            );
+
+            deleteAfter(ctx, message, 30);
+            return;
         }
 
         const user = await findUser(ctx);
 
         if (!user) {
-            return ctx.reply(
+            const message = await ctx.reply(
 `Usage:
 
 Reply Method:
@@ -23,11 +29,14 @@ Reply Method:
 Username Method:
 /resetxp @username`
             );
+
+            deleteAfter(ctx, message, 30);
+            return;
         }
 
         const result = await resetXP(user);
 
-        return ctx.reply(
+        const message = await ctx.reply(
 `✅ XP Reset Successfully
 
 👤 ${user.firstName}
@@ -39,8 +48,16 @@ Username Method:
 🏆 Total XP: ${result.totalXP}`
         );
 
+        deleteAfter(ctx, message, 30);
+
     } catch (err) {
+
         console.log(err);
-        ctx.reply("❌ Something went wrong.");
+
+        const errorMessage = await ctx.reply(
+            "❌ Something went wrong."
+        );
+
+        deleteAfter(ctx, errorMessage, 30);
     }
 };

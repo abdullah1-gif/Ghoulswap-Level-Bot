@@ -1,6 +1,7 @@
 const User = require("../models/User");
 const addXP = require("../utils/addXP");
 const checkDailyStreak = require("../utils/checkDailyStreak");
+const deleteAfter = require("../utils/deleteAfter");
 
 module.exports = async (ctx) => {
     try {
@@ -10,7 +11,9 @@ module.exports = async (ctx) => {
         });
 
         if (!user) {
-            return ctx.reply("❌ Use /start first.");
+            const message = await ctx.reply("❌ Use /start first.");
+            deleteAfter(ctx, message, 30);
+            return;
         }
 
         const now = new Date();
@@ -32,13 +35,16 @@ module.exports = async (ctx) => {
                     (remaining % (1000 * 60 * 60)) / (1000 * 60)
                 );
 
-                return ctx.reply(
+                const message = await ctx.reply(
 `⏳ Daily reward already claimed.
 
 Come back in:
 
 ${hours}h ${minutes}m`
                 );
+
+                deleteAfter(ctx, message, 30);
+                return;
             }
         }
 
@@ -47,8 +53,9 @@ ${hours}h ${minutes}m`
 
         const result = await addXP(user, 50);
 
-       if (result.leveledUp) {
-    return ctx.reply(
+        if (result.leveledUp) {
+
+            const message = await ctx.reply(
 `🎉 Daily Reward Claimed!
 
 ⭐ +50 XP
@@ -58,10 +65,13 @@ ${hours}h ${minutes}m`
 🎊 Congratulations!
 
 You reached Level ${result.level}!`
-    );
-}
+            );
 
-     return ctx.reply(
+            deleteAfter(ctx, message, 30);
+            return;
+        }
+
+        const message = await ctx.reply(
 `🎁 Daily Reward Claimed!
 
 ⭐ +50 XP
@@ -69,10 +79,18 @@ You reached Level ${result.level}!`
 🔥 Current Streak: ${user.dailyStreak} Day(s)
 
 Come back tomorrow 🚀`
-);
+        );
+
+        deleteAfter(ctx, message, 30);
 
     } catch (err) {
+
         console.log(err);
-        ctx.reply("❌ Something went wrong.");
+
+        const message = await ctx.reply(
+            "❌ Something went wrong."
+        );
+
+        deleteAfter(ctx, message, 30);
     }
 };

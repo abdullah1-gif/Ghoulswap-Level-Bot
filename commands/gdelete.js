@@ -1,5 +1,6 @@
 const Giveaway = require("../models/Giveaway");
 const checkAdmin = require("../utils/isAdmin");
+const deleteAfter = require("../utils/deleteAfter");
 
 module.exports = async (ctx) => {
 
@@ -9,24 +10,26 @@ module.exports = async (ctx) => {
 
         if (!isAdmin) {
 
-            return ctx.reply(
+            const message = await ctx.reply(
                 "❌ Only group admins can use this command."
             );
 
+            deleteAfter(ctx, message, 30);
+            return;
         }
 
         const args = ctx.message.text.split(" ");
 
         if (args.length < 2) {
 
-            return ctx.reply(
-
+            const message = await ctx.reply(
 `❌ Usage:
 
 /gdelete GiveawayID`
-
             );
 
+            deleteAfter(ctx, message, 30);
+            return;
         }
 
         const giveawayId = args[1];
@@ -35,13 +38,17 @@ module.exports = async (ctx) => {
 
         if (!giveaway) {
 
-            return ctx.reply(
+            const message = await ctx.reply(
                 "❌ Giveaway not found."
             );
 
+            deleteAfter(ctx, message, 30);
+            return;
         }
 
+        // =========================
         // Delete Giveaway Message
+        // =========================
 
         try {
 
@@ -52,33 +59,43 @@ module.exports = async (ctx) => {
 
         } catch (err) {
 
-            console.log("Delete Message Error:", err);
+            console.log(
+                "Delete Message Error:",
+                err
+            );
 
         }
 
+        // =========================
         // Delete Database Record
+        // =========================
 
         await Giveaway.findByIdAndDelete(
             giveawayId
         );
 
-        return ctx.reply(
+        // =========================
+        // Success Message
+        // =========================
 
+        const message = await ctx.reply(
 `🗑 Giveaway Deleted Successfully!
 
 🎁 Prize:
 ${giveaway.prize}`
-
         );
+
+        deleteAfter(ctx, message, 30);
 
     } catch (err) {
 
         console.log(err);
 
-        ctx.reply(
+        const message = await ctx.reply(
             "❌ Something went wrong."
         );
 
+        deleteAfter(ctx, message, 30);
     }
 
 };
