@@ -5,7 +5,6 @@ const addXP = require("../utils/addXP");
 const checkAchievements = require("../utils/checkAchievements");
 const checkWeeklyMission = require("../utils/checkWeeklyMission");
 const deleteAfter = require("../utils/deleteAfter");
-
 module.exports = (bot) => {
 
     bot.on("text", async (ctx) => {

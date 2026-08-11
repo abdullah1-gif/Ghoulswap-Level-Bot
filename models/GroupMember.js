@@ -1,150 +1,120 @@
-const GroupMember = require("../models/GroupMember");
-const addXP = require("../utils/addXP");
-const checkDailyStreak = require("../utils/checkDailyStreak");
-const deleteAfter = require("../utils/deleteAfter");
+const mongoose = require("mongoose");
 
-module.exports = async (ctx) => {
+const groupMemberSchema = new mongoose.Schema(
+    {
+        groupId: {
+            type: Number,
+            required: true,
+        },
 
-    try {
+        telegramId: {
+            type: Number,
+            required: true,
+        },
 
-        // Only groups
-        if (
-            ctx.chat.type !== "group" &&
-            ctx.chat.type !== "supergroup"
-        ) {
-            const message = await ctx.reply(
-                "❌ This command can only be used in groups."
-            );
+        username: {
+            type: String,
+            default: "",
+        },
 
-            deleteAfter(ctx, message, 30);
-            return;
-        }
+        firstName: {
+            type: String,
+            default: "",
+        },
 
-        // Find member inside THIS group
-        const user = await GroupMember.findOne({
-            groupId: ctx.chat.id,
-            telegramId: ctx.from.id,
-        });
+        xp: {
+            type: Number,
+            default: 0,
+        },
 
-        if (!user) {
+        totalXP: {
+            type: Number,
+            default: 0,
+        },
 
-            const message = await ctx.reply(
-                "❌ You are not registered in this group yet. Send a message first."
-            );
+        level: {
+            type: Number,
+            default: 1,
+        },
 
-            deleteAfter(ctx, message, 30);
-            return;
-        }
+        messages: {
+            type: Number,
+            default: 0,
+        },
 
-        const now = new Date();
+        joinedAt: {
+            type: Date,
+            default: Date.now,
+        },
 
-        // =========================
-        // Daily Cooldown
-        // =========================
+        lastMessage: {
+            type: Date,
+            default: null,
+        },
 
-        if (user.lastDaily) {
+        lastDaily: {
+            type: Date,
+            default: null,
+        },
 
-            const diff = now - user.lastDaily;
+        dailyMessages: {
+            type: Number,
+            default: 0,
+        },
 
-            const cooldown =
-                24 * 60 * 60 * 1000;
+        dailyMissionClaimed: {
+            type: Boolean,
+            default: false,
+        },
 
-            if (diff < cooldown) {
+        achievements: {
+            type: [String],
+            default: [],
+        },
 
-                const remaining =
-                    cooldown - diff;
+        dailyStreak: {
+            type: Number,
+            default: 0,
+        },
 
-                const hours = Math.floor(
-                    remaining /
-                    (1000 * 60 * 60)
-                );
+        weeklyMessages: {
+            type: Number,
+            default: 0,
+        },
 
-                const minutes = Math.floor(
-                    (remaining %
-                        (1000 * 60 * 60)) /
-                    (1000 * 60)
-                );
+        weeklyMissionClaimed: {
+            type: Boolean,
+            default: false,
+        },
 
-                const message = await ctx.reply(
-`⏳ Daily reward already claimed.
+        lastWeeklyReset: {
+            type: Date,
+            default: Date.now,
+        },
 
-Come back in:
+        warnings: {
+            type: Number,
+            default: 0,
+        },
 
-${hours}h ${minutes}m`
-                );
-
-                deleteAfter(ctx, message, 30);
-                return;
-            }
-        }
-
-        // =========================
-        // Daily Streak
-        // =========================
-
-        checkDailyStreak(user);
-
-        // =========================
-        // Daily Reward
-        // =========================
-
-        const result = await addXP(
-            user,
-            50
-        );
-
-        // =========================
-        // Response
-        // =========================
-
-        let messageText;
-
-        if (result.leveledUp) {
-
-            messageText =
-`🎉 Daily Reward Claimed!
-
-⭐ +50 XP
-
-🔥 Current Streak: ${user.dailyStreak} Day(s)
-
-🎊 Congratulations!
-
-You reached Level ${result.level}!`;
-
-        } else {
-
-            messageText =
-`🎁 Daily Reward Claimed!
-
-⭐ +50 XP
-
-🔥 Current Streak: ${user.dailyStreak} Day(s)
-
-Come back tomorrow 🚀`;
-        }
-
-        const message = await ctx.reply(
-            messageText
-        );
-
-        deleteAfter(
-            ctx,
-            message,
-            30
-        );
-
-    } catch (err) {
-
-        console.log(
-            "Daily Command Error:",
-            err
-        );
-
-        const message = await ctx.reply(
-            "❌ Something went wrong."
-        );
-
-        deleteAfter(ctx, message, 30);
+        lastWarning: {
+            type: Date,
+            default: null,
+        },
+    },
+    {
+        timestamps: true,
     }
-};
+);
+
+// Same user can exist in multiple groups,
+// but only once inside the same group.
+groupMemberSchema.index(
+    { groupId: 1, telegramId: 1 },
+    { unique: true }
+);
+
+module.exports = mongoose.model(
+    "GroupMember",
+    groupMemberSchema
+);
