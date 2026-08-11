@@ -1,4 +1,5 @@
 const User = require("../models/User");
+const GroupMember = require("../models/GroupMember");
 const mainMenu = require("../keyboards/mainMenu");
 const deleteAfter = require("../utils/deleteAfter");
 
@@ -6,19 +7,25 @@ module.exports = async (ctx) => {
 
     try {
 
-        let user = await User.findOne({
-            telegramId: ctx.from.id,
-        });
+        const telegramId = ctx.from.id;
+
+        const isGroup =
+            ctx.chat.type === "group" ||
+            ctx.chat.type === "supergroup";
 
         // =========================
-        // Create New User
+        // Find / Create Global User
         // =========================
+
+        let user = await User.findOne({
+            telegramId: telegramId,
+        });
 
         if (!user) {
 
             user = await User.create({
 
-                telegramId: ctx.from.id,
+                telegramId: telegramId,
 
                 username: ctx.from.username || "",
 
@@ -26,10 +33,7 @@ module.exports = async (ctx) => {
 
                 lastName: ctx.from.last_name || "",
 
-                groups: (
-                    ctx.chat.type === "group" ||
-                    ctx.chat.type === "supergroup"
-                )
+                groups: isGroup
                     ? [ctx.chat.id]
                     : [],
 
@@ -37,26 +41,76 @@ module.exports = async (ctx) => {
 
         } else {
 
+            // Update user information
+
+            user.username =
+                ctx.from.username || "";
+
+            user.firstName =
+                ctx.from.first_name || "";
+
+            user.lastName =
+                ctx.from.last_name || "";
+
             // =========================
             // Save Group Membership
             // =========================
 
             if (
-                ctx.chat.type === "group" ||
-                ctx.chat.type === "supergroup"
+                isGroup &&
+                !user.groups.includes(ctx.chat.id)
             ) {
 
-                if (!user.groups.includes(ctx.chat.id)) {
+                user.groups.push(ctx.chat.id);
 
-                    user.groups.push(ctx.chat.id);
+            }
 
-                    await user.save();
+            await user.save();
 
-                    console.log(
-                        `✅ Group Added: ${ctx.chat.id} -> ${user.telegramId}`
-                    );
+        }
 
-                }
+        // =========================
+        // Create / Update Group Member
+        // =========================
+
+        if (isGroup) {
+
+            let groupMember =
+                await GroupMember.findOne({
+                    groupId: ctx.chat.id,
+                    telegramId: telegramId,
+                });
+
+            if (!groupMember) {
+
+                groupMember =
+                    await GroupMember.create({
+
+                        groupId: ctx.chat.id,
+
+                        telegramId: telegramId,
+
+                        username:
+                            ctx.from.username || "",
+
+                        firstName:
+                            ctx.from.first_name || "",
+
+                    });
+
+                console.log(
+                    `✅ GroupMember Created: ${telegramId} -> ${ctx.chat.id}`
+                );
+
+            } else {
+
+                groupMember.username =
+                    ctx.from.username || "";
+
+                groupMember.firstName =
+                    ctx.from.first_name || "";
+
+                await groupMember.save();
 
             }
 
@@ -75,18 +129,24 @@ Choose an option below 👇`,
             mainMenu
         );
 
-        // Delete after 30 seconds
         deleteAfter(ctx, message, 30);
 
     } catch (err) {
 
-        console.error("Start Command Error:", err);
+        console.error(
+            "Start Command Error:",
+            err
+        );
 
         const message = await ctx.reply(
             "❌ Something went wrong."
         );
 
-        deleteAfter(ctx, message, 30);
+        deleteAfter(
+            ctx,
+            message,
+            30
+        );
     }
 
 };

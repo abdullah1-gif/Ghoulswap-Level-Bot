@@ -1,21 +1,50 @@
-const User = require("../models/User");
+const GroupMember = require("../models/GroupMember");
 const missions = require("../data/missions");
 const deleteAfter = require("../utils/deleteAfter");
 
 module.exports = async (ctx) => {
+
     try {
 
-        const user = await User.findOne({
-            telegramId: ctx.from.id,
-        });
+        // =========================
+        // Only Groups
+        // =========================
 
-        if (!user) {
-            const message = await ctx.reply("❌ Use /start first.");
+        if (
+            ctx.chat.type !== "group" &&
+            ctx.chat.type !== "supergroup"
+        ) {
+
+            const message = await ctx.reply(
+                "❌ This command can only be used in groups."
+            );
+
             deleteAfter(ctx, message, 30);
             return;
         }
 
-        // ===== Daily Mission =====
+        // =========================
+        // Find Member in THIS Group
+        // =========================
+
+        const user = await GroupMember.findOne({
+            groupId: ctx.chat.id,
+            telegramId: ctx.from.id,
+        });
+
+        if (!user) {
+
+            const message = await ctx.reply(
+                "❌ Use /start first."
+            );
+
+            deleteAfter(ctx, message, 30);
+            return;
+        }
+
+        // =========================
+        // Daily Mission
+        // =========================
 
         const dailyTarget = 20;
 
@@ -29,7 +58,9 @@ module.exports = async (ctx) => {
                 ? "✅ Completed"
                 : "⏳ In Progress";
 
-        // ===== Weekly Mission =====
+        // =========================
+        // Weekly Mission
+        // =========================
 
         const weeklyMission = missions[0];
 
@@ -42,6 +73,10 @@ module.exports = async (ctx) => {
             user.weeklyMissionClaimed
                 ? "✅ Completed"
                 : "⏳ In Progress";
+
+        // =========================
+        // Send Message
+        // =========================
 
         const message = await ctx.reply(
 `🎯 Ghoulswap Missions
@@ -71,16 +106,28 @@ ${weeklyMission.name}
 ${weeklyStatus}`
         );
 
-        deleteAfter(ctx, message, 30);
+        // Delete after 30 seconds
+        deleteAfter(
+            ctx,
+            message,
+            30
+        );
 
     } catch (err) {
 
-        console.log(err);
+        console.log(
+            "Missions Error:",
+            err
+        );
 
         const message = await ctx.reply(
             "❌ Something went wrong."
         );
 
-        deleteAfter(ctx, message, 30);
+        deleteAfter(
+            ctx,
+            message,
+            30
+        );
     }
 };

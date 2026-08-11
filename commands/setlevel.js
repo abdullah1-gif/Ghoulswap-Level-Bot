@@ -5,11 +5,17 @@ const findUser = require("../utils/findUser");
 const deleteAfter = require("../utils/deleteAfter");
 
 module.exports = async (ctx) => {
+
     try {
+
+        // =========================
+        // Admin Check
+        // =========================
 
         const isAdmin = await checkAdmin(ctx);
 
         if (!isAdmin) {
+
             const message = await ctx.reply(
                 "❌ Only group admins can use this command."
             );
@@ -18,16 +24,26 @@ module.exports = async (ctx) => {
             return;
         }
 
-        const args = ctx.message.text.trim().split(/\s+/);
+        // =========================
+        // Arguments
+        // =========================
+
+        const args = ctx.message.text
+            .trim()
+            .split(/\s+/);
 
         let level;
 
-        // ===== Reply Method =====
+        // =========================
+        // Reply Method
+        // =========================
+
         if (ctx.message.reply_to_message) {
 
             if (args.length !== 2) {
+
                 const message = await ctx.reply(
-`Usage:
+                    `Usage:
 
 Reply Method:
 /setlevel 5
@@ -42,12 +58,18 @@ Username Method:
 
             level = Number(args[1]);
 
-        } else {
+        }
 
-            // ===== Username Method =====
+        // =========================
+        // Username Method
+        // =========================
+
+        else {
+
             if (args.length !== 3) {
+
                 const message = await ctx.reply(
-`Usage:
+                    `Usage:
 
 Reply Method:
 /setlevel 5
@@ -63,7 +85,16 @@ Username Method:
             level = Number(args[2]);
         }
 
-        if (isNaN(level) || level < 1) {
+        // =========================
+        // Validate Level
+        // =========================
+
+        if (
+            isNaN(level) ||
+            level < 1 ||
+            !Number.isInteger(level)
+        ) {
+
             const message = await ctx.reply(
                 "❌ Invalid level."
             );
@@ -72,23 +103,43 @@ Username Method:
             return;
         }
 
+        // =========================
+        // Find Group Member
+        // =========================
+
         const user = await findUser(ctx);
 
         if (!user) {
+
             const message = await ctx.reply(
-                "❌ User not found."
+                "❌ User not found in this group."
             );
 
             deleteAfter(ctx, message, 30);
             return;
         }
 
+        // =========================
+        // Convert Level → XP
+        // =========================
+
         const totalXP = levelToXP(level);
 
-        const result = await setXP(user, totalXP);
+        // =========================
+        // Set XP
+        // =========================
+
+        const result = await setXP(
+            user,
+            totalXP
+        );
+
+        // =========================
+        // Success Message
+        // =========================
 
         const message = await ctx.reply(
-`✅ Level Updated
+            `✅ Level Updated
 
 👤 ${user.firstName}
 
@@ -109,6 +160,11 @@ Username Method:
             "❌ Something went wrong."
         );
 
-        deleteAfter(ctx, errorMessage, 30);
+        deleteAfter(
+            ctx,
+            errorMessage,
+            30
+        );
     }
+
 };

@@ -1,7 +1,10 @@
 const User = require("../models/User");
+const GroupMember = require("../models/GroupMember");
+
 const addXP = require("../utils/addXP");
 const checkAchievements = require("../utils/checkAchievements");
 const checkWeeklyMission = require("../utils/checkWeeklyMission");
+const deleteAfter = require("../utils/deleteAfter");
 
 module.exports = (bot) => {
 
@@ -9,28 +12,66 @@ module.exports = (bot) => {
 
         try {
 
-            // Ignore commands
-            if (ctx.message.text.startsWith("/")) return;
+            // =========================
+            // Ignore Commands
+            // =========================
 
-            // Find user
-            const user = await User.findOne({
-                telegramId: ctx.from.id,
-            });
-
-            if (!user) return;
+            if (ctx.message.text.startsWith("/")) {
+                return;
+            }
 
             // =========================
-            // Save Group Membership
+            // Only Groups
             // =========================
 
             if (
-                ctx.chat.type === "group" ||
-                ctx.chat.type === "supergroup"
+                ctx.chat.type !== "group" &&
+                ctx.chat.type !== "supergroup"
             ) {
+                return;
+            }
 
-                if (!user.groups.includes(ctx.chat.id)) {
-                    user.groups.push(ctx.chat.id);
-                }
+            const groupId = ctx.chat.id;
+            const telegramId = ctx.from.id;
+
+            // =========================
+            // Find Group Member
+            // =========================
+
+            let user = await GroupMember.findOne({
+                groupId: groupId,
+                telegramId: telegramId,
+            });
+
+            // =========================
+            // Create Group Member
+            // =========================
+
+            if (!user) {
+
+                user = await GroupMember.create({
+
+                    groupId: groupId,
+
+                    telegramId: telegramId,
+
+                    username:
+                        ctx.from.username || "",
+
+                    firstName:
+                        ctx.from.first_name || "",
+
+                });
+
+            } else {
+
+                // Update basic information
+
+                user.username =
+                    ctx.from.username || "";
+
+                user.firstName =
+                    ctx.from.first_name || "";
 
             }
 
@@ -46,8 +87,8 @@ module.exports = (bot) => {
             ) {
 
                 await user.save();
-                return;
 
+                return;
             }
 
             user.lastMessage = now;
@@ -64,19 +105,28 @@ module.exports = (bot) => {
             // Add XP
             // =========================
 
-            const result = await addXP(user, 10);
+            const result = await addXP(
+                user,
+                10
+            );
 
             // =========================
             // Achievements
             // =========================
 
-            await checkAchievements(ctx, user);
+            await checkAchievements(
+                ctx,
+                user
+            );
 
             // =========================
             // Weekly Mission
             // =========================
 
-            await checkWeeklyMission(ctx, user);
+            await checkWeeklyMission(
+                ctx,
+                user
+            );
 
             // =========================
             // Daily Mission
@@ -89,30 +139,38 @@ module.exports = (bot) => {
 
                 user.dailyMissionClaimed = true;
 
-                const missionReward = await addXP(user, 100);
+                const missionReward = await addXP(
+                    user,
+                    100
+                );
 
                 const message = await ctx.reply(
-`🎉 Daily Mission Completed!
+                    `🎉 Daily Mission Completed!
 
 🏆 Reward: +100 XP`
                 );
 
-                // Agar deleteAfter use kar rahe ho
-                const deleteAfter = require("../utils/deleteAfter");
-                deleteAfter(ctx, message, 30);
+                deleteAfter(
+                    ctx,
+                    message,
+                    30
+                );
 
                 if (missionReward.leveledUp) {
 
-                    const levelMessage = await ctx.reply(
-`🎊 Congratulations!
+                    const levelMessage =
+                        await ctx.reply(
+                            `🎊 Congratulations!
 
 You reached Level ${missionReward.level}!`
+                        );
+
+                    deleteAfter(
+                        ctx,
+                        levelMessage,
+                        30
                     );
-
-                    deleteAfter(ctx, levelMessage, 30);
-
                 }
-
             }
 
             // =========================
@@ -122,25 +180,30 @@ You reached Level ${missionReward.level}!`
             if (result.leveledUp) {
 
                 const message = await ctx.reply(
-`🎉 Congratulations ${ctx.from.first_name}!
+                    `🎉 Congratulations ${ctx.from.first_name}!
 
 You reached Level ${result.level}!`
                 );
 
-                const deleteAfter = require("../utils/deleteAfter");
-                deleteAfter(ctx, message, 30);
-
+                deleteAfter(
+                    ctx,
+                    message,
+                    30
+                );
             }
 
             // =========================
-            // Save User
+            // Save Group Member
             // =========================
 
             await user.save();
 
         } catch (err) {
 
-            console.log("MessageXP Error:", err);
+            console.log(
+                "MessageXP Error:",
+                err
+            );
 
         }
 

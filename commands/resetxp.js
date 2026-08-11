@@ -4,11 +4,17 @@ const findUser = require("../utils/findUser");
 const deleteAfter = require("../utils/deleteAfter");
 
 module.exports = async (ctx) => {
+
     try {
+
+        // =========================
+        // Admin Check
+        // =========================
 
         const isAdmin = await checkAdmin(ctx);
 
         if (!isAdmin) {
+
             const message = await ctx.reply(
                 "❌ Only group admins can use this command."
             );
@@ -17,11 +23,16 @@ module.exports = async (ctx) => {
             return;
         }
 
+        // =========================
+        // Find Group Member
+        // =========================
+
         const user = await findUser(ctx);
 
         if (!user) {
+
             const message = await ctx.reply(
-`Usage:
+                `Usage:
 
 Reply Method:
 /resetxp
@@ -34,10 +45,18 @@ Username Method:
             return;
         }
 
+        // =========================
+        // Reset XP
+        // =========================
+
         const result = await resetXP(user);
 
+        // =========================
+        // Success Message
+        // =========================
+
         const message = await ctx.reply(
-`✅ XP Reset Successfully
+            `✅ XP Reset Successfully
 
 👤 ${user.firstName}
 
@@ -58,6 +77,11 @@ Username Method:
             "❌ Something went wrong."
         );
 
-        deleteAfter(ctx, errorMessage, 30);
+        deleteAfter(
+            ctx,
+            errorMessage,
+            30
+        );
     }
+
 };

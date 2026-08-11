@@ -2,10 +2,15 @@ function checkDailyStreak(user) {
 
     const now = new Date();
 
-    // First claim
+    // =========================
+    // First Claim
+    // =========================
+
     if (!user.lastDaily) {
+
         user.dailyStreak = 1;
         user.lastDaily = now;
+
         return;
     }
 
@@ -25,18 +30,28 @@ function checkDailyStreak(user) {
     );
 
     const diffDays = Math.floor(
-        (today - previous) / (1000 * 60 * 60 * 24)
+        (today - previous) /
+        (1000 * 60 * 60 * 24)
     );
 
+    // =========================
+    // Already Claimed Today
+    // =========================
+
     if (diffDays === 0) {
-        // Already claimed today
         return;
     }
 
+    // =========================
+    // Consecutive Day
+    // =========================
+
     if (diffDays === 1) {
-        // Consecutive day
+
         user.dailyStreak++;
+
     } else {
+
         // Missed one or more days
         user.dailyStreak = 1;
     }

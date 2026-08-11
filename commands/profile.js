@@ -1,38 +1,82 @@
-const User = require("../models/User");
+const GroupMember = require("../models/GroupMember");
 
 const { requiredXP } = require("../utils/levelSystem");
 const getRole = require("../utils/getRole");
 const deleteAfter = require("../utils/deleteAfter");
 
 module.exports = async (ctx) => {
-  try {
-    const user = await User.findOne({
-      telegramId: ctx.from.id,
-    });
-const role = getRole(user.level);
-    if (!user) {
-      return ctx.reply("❌ Use /start first.");
-    }
 
-const neededXP = requiredXP(user.level);
+    try {
 
-// Percentage ko 0 se 100 ke beech rakho
-const percent = Math.min(
-    Math.floor((user.xp / neededXP) * 100),
-    100
-);
+        // =========================
+        // Only Groups
+        // =========================
 
-// Filled blocks ko bhi 0 se 10 ke beech rakho
-const filled = Math.min(
-    Math.floor(percent / 10),
-    10
-);
+        if (
+            ctx.chat.type !== "group" &&
+            ctx.chat.type !== "supergroup"
+        ) {
 
-const progress =
-    "█".repeat(filled) +
-    "░".repeat(10 - filled);
+            const message = await ctx.reply(
+                "❌ This command can only be used in groups."
+            );
 
-    const message = await ctx.reply(
+            deleteAfter(ctx, message, 30);
+            return;
+        }
+
+        // =========================
+        // Find Member in THIS Group
+        // =========================
+
+        const user = await GroupMember.findOne({
+            groupId: ctx.chat.id,
+            telegramId: ctx.from.id,
+        });
+
+        if (!user) {
+
+            const message = await ctx.reply(
+                "❌ Use /start first."
+            );
+
+            deleteAfter(ctx, message, 30);
+            return;
+        }
+
+        // =========================
+        // Role
+        // =========================
+
+        const role = getRole(user.level);
+
+        // =========================
+        // XP Progress
+        // =========================
+
+        const neededXP = requiredXP(user.level);
+
+        const percent = Math.min(
+            Math.floor(
+                (user.xp / neededXP) * 100
+            ),
+            100
+        );
+
+        const filled = Math.min(
+            Math.floor(percent / 10),
+            10
+        );
+
+        const progress =
+            "█".repeat(filled) +
+            "░".repeat(10 - filled);
+
+        // =========================
+        // Profile Message
+        // =========================
+
+        const message = await ctx.reply(
 `👤 Ghoulswap Profile
 
 ━━━━━━━━━━━━━━
@@ -42,7 +86,7 @@ const progress =
 👑 Role: ${role}
 
 ⭐ Level: ${user.level}
-⚡ XP: ${user.xp}/${requiredXP(user.level)}
+⚡ XP: ${user.xp}/${neededXP}
 
 📊 ${progress} ${percent}%
 
@@ -50,11 +94,21 @@ const progress =
 
 📅 Joined:
 ${user.joinedAt.toDateString()}`
-    );
+        );
 
-    deleteAfter(ctx, message, 30);
+        // Delete after 30 seconds
+        deleteAfter(
+            ctx,
+            message,
+            30
+        );
 
-  } catch (err) {
-    console.log(err);
-  }
+    } catch (err) {
+
+        console.log(
+            "Profile Error:",
+            err
+        );
+
+    }
 };

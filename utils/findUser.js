@@ -1,28 +1,55 @@
-const User = require("../models/User");
+const GroupMember = require("../models/GroupMember");
 
 async function findUser(ctx) {
 
-    // ===== Reply Method =====
-    if (ctx.message.reply_to_message) {
-        const targetId = ctx.message.reply_to_message.from.id;
+    // This command must be used inside a group
+    if (
+        ctx.chat.type !== "group" &&
+        ctx.chat.type !== "supergroup"
+    ) {
+        return null;
+    }
 
-        return await User.findOne({
+    const groupId = ctx.chat.id;
+
+    // =========================
+    // Reply Method
+    // =========================
+
+    if (ctx.message.reply_to_message) {
+
+        const targetId =
+            ctx.message.reply_to_message.from.id;
+
+        return await GroupMember.findOne({
+            groupId: groupId,
             telegramId: targetId,
         });
     }
 
-    // ===== Username Method =====
-    const args = ctx.message.text.trim().split(/\s+/);
+    // =========================
+    // Username Method
+    // =========================
 
-    if (args.length >= 2 && args[1].startsWith("@")) {
+    const args =
+        ctx.message.text.trim().split(/\s+/);
 
-        const username = args[1]
-            .substring(1)
-            .toLowerCase();
+    if (
+        args.length >= 2 &&
+        args[1].startsWith("@")
+    ) {
 
-        return await User.findOne({
+        const username =
+            args[1].substring(1);
+
+        return await GroupMember.findOne({
+            groupId: groupId,
             username: {
-                $regex: new RegExp("^" + username + "$", "i"),
+                $regex:
+                    new RegExp(
+                        "^" + username + "$",
+                        "i"
+                    ),
             },
         });
     }
